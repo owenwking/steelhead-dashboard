@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Oregon steelhead dashboard</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#263840">
+<meta name="theme-color" content="#1b2a32">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Steelhead">
-<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11/dist/index.global.js" integrity="sha384-XXN6/S6yXj8EpXnBTw3JGR9ZM+hixGxFCLYn0FHtg9cWh0ziKmAgTPEhecbCDOmj" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.js" integrity="sha384-4W8gMhOYqk0FPg9sAMkb3g/P2fXtzbUyDUUgMlA1EEig8z/U/13EYUjErc1H382b" crossorigin="anonymous"></script>
@@ -129,73 +129,120 @@ textarea{font:inherit;color:var(--ink);background:var(--well);border:1px solid v
 button:disabled{opacity:.55;cursor:default}
 
 /* ---- iPhone app behavior ---- */
-:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--tab:0px}
-html{background:#263840;scroll-padding-top:calc(var(--st) + 14px);-webkit-text-size-adjust:100%}
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--tab:0px;--slate:#1b2a32}
+html{background:var(--slate);scroll-padding-top:calc(var(--st) + 14px);-webkit-text-size-adjust:100%}
 *{-webkit-tap-highlight-color:transparent}
 .wrap{padding-left:max(16px,3vw,env(safe-area-inset-left,0px));padding-right:max(16px,3vw,env(safe-area-inset-right,0px))}
-header .wrap{padding-top:calc(28px + var(--st))}
 body{padding-bottom:calc(var(--tab) + var(--sb))}
-body::before{content:"";position:fixed;z-index:30;top:0;left:0;right:0;height:var(--st);background:rgba(38,56,64,.72);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
-button,.btn,.usgs,.badge,.v,.sw,.seg,.pills,summary,.next a,nav.tabs,label.t{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body::before{content:"";position:fixed;z-index:30;top:0;left:0;right:0;height:var(--st);background:rgba(27,42,50,.74);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
+button,.btn,.usgs,.v,.sw,.seg,.pills,.row,summary,.next a,nav.tabs,label.t{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,a,summary,label,input,select{touch-action:manipulation}
 input[type=range]{touch-action:pan-y}
 button,.btn,.usgs,.next a,article{transition:transform .16s ease-out,opacity .16s,background-color .16s}
 button:active,.btn:active,.usgs:active,.next a:active{transform:scale(.96);opacity:.85}
 .seg button:active{transform:none;opacity:.7}
-article:active:not(:has(input:active,textarea:active,select:active,canvas:active,button:active,a:active,summary:active,label:active)){transform:scale(.99)}
-#live{display:inline-flex;align-items:center;gap:8px}
-#live svg{width:18px;height:18px;flex:none}#live.spin svg{animation:turn .9s linear infinite}#live:disabled{opacity:.85}
+.row:active{transform:none;opacity:1}article:has(.row:active){transform:scale(.985);background:#28333a}
+
+/* header: slate to emerald with contour rings */
+header{background:linear-gradient(160deg,#1b2a32 0%,#1c3a3e 48%,#11604a 100%);overflow:hidden}
+header::before,header::after{content:"";position:absolute;inset:0;pointer-events:none}
+header::before{background:repeating-radial-gradient(ellipse 150px 92px at 88% 34%,transparent 0 11%,rgba(190,235,218,.17) 11.6% 12.4%,transparent 13% 16%);-webkit-mask:radial-gradient(ellipse 62% 130% at 88% 34%,#000 35%,transparent);mask:radial-gradient(ellipse 62% 130% at 88% 34%,#000 35%,transparent)}
+header::after{background:repeating-radial-gradient(ellipse 210px 120px at 12% 118%,transparent 0 9%,rgba(190,235,218,.12) 9.5% 10.1%,transparent 10.6% 13%);-webkit-mask:radial-gradient(ellipse 58% 90% at 12% 118%,#000 30%,transparent);mask:radial-gradient(ellipse 58% 90% at 12% 118%,#000 30%,transparent)}
+header .wrap{position:relative;z-index:1;padding-top:calc(12px + var(--st));padding-bottom:16px}
+header p{margin:0;max-width:none}
+h1{font-size:22px;line-height:1.2}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hbtn{display:inline-flex;flex:none;align-items:center;gap:7px;min-height:44px;padding:6px 13px;border-radius:22px;background:rgba(10,20,22,.42);border:1px solid rgba(220,245,236,.2);font-size:15px;font-weight:600;white-space:nowrap}
+.hbtn svg{width:18px;height:18px;flex:none}.hbtn.on{background:#d5f2e4;color:#0e2a22;border-color:transparent}
+#upd{font-size:14px;color:#d3e3df;margin-top:1px}#updh{font-size:14px;color:#f3d9a8}#updh:empty{display:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#live.spin svg{animation:turn .9s linear infinite}#live:disabled{opacity:.85}
 @keyframes turn{to{transform:rotate(360deg)}}
-main{display:flex;flex-direction:column}
+
+main{display:flex;flex-direction:column;gap:12px;padding-top:14px}main>*{margin-top:0!important}
+.panel{background:var(--card);border-radius:14px;padding:14px 16px}
+#summary b{display:block;font-size:24px;line-height:1.2;font-weight:800;margin:1px 0 3px}
+.worth h2{font-size:22px;display:flex;align-items:center;gap:9px}.worth h2 i{width:11px;height:11px;border-radius:50%;background:var(--dim);flex:none}
+.worth.go{background:#164a3c}.worth.go h2 i{background:var(--go)}.worth.stay h2 i{background:var(--mist)}
+.worth p{margin-top:4px}.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.vs a{display:block;text-decoration:none;color:var(--ink);background:rgba(8,16,18,.34);border-radius:10px;padding:9px 11px;font-size:14px;line-height:1.4}.vs a b{display:block;font-size:16px;font-weight:800}.vs a span{display:block;color:#c5d4d6}
+.fold{background:var(--card);border-radius:14px;padding:0 16px}.fold>summary{min-height:50px;display:flex;align-items:center;font-weight:600;cursor:pointer}.fold>summary::after{content:"+";margin-left:auto;padding-left:10px;font-size:24px}.fold>div{padding-bottom:16px}
+.fold ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 16px}.fold ul a{display:block;text-decoration:none;color:var(--ink);font-weight:600;line-height:1.3;min-height:44px}.fold ul a span{display:block;font-size:14px;color:#c3d3d7;font-weight:400}
+#tier{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}#tier::-webkit-scrollbar{display:none}#tier button{flex:none;white-space:nowrap}
+#tools{display:flex;flex-direction:column;gap:10px;margin-top:6px!important}#tools>*{margin-top:0}
+.region{margin:0}.region>h2{display:flex;align-items:center;gap:12px;font-size:19px;margin:10px 0}.region>h2::after{content:"";flex:1;height:1px;background:var(--line)}.region>h2 span{font-weight:400;font-size:14px;color:var(--dim)}
+.region .grid{margin:0;gap:10px}.region>p{margin:-4px 0 10px}
+
+/* cards */
+article{padding:0;border-radius:14px;overflow:hidden;scroll-margin-top:calc(var(--st) + 10px)}
+article h3{font:inherit}.row{display:grid;grid-template-columns:1fr auto;gap:3px 12px;width:100%;text-align:left;padding:13px 16px 14px;border-left:5px solid var(--c);align-items:center}
+.row .nm{font-size:19px;font-weight:800;line-height:1.2}.row .st{justify-self:end;font-size:13px;font-weight:800;line-height:1;padding:6px 9px 5px;border-radius:7px;background:var(--c);color:#11191b;white-space:nowrap}
+.row .lv{font-size:16px;font-weight:600;line-height:1.35}.row .lv small{display:block;font-size:14px;font-weight:400;color:var(--dim)}
+.row .spark{width:112px;height:36px;justify-self:end;display:block}
+.tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.tags span{font-size:13px;line-height:1.25;padding:4px 8px;border-radius:6px;background:var(--well);color:#d5e0e1;font-weight:400}.tags .wet{background:#5a3524;color:#ffdcc4}.tags .damp{background:#2c4550;color:#d6eef7}
+.body{padding:2px 16px 18px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.body .usgs{margin-top:8px}.duo .usgs{margin-top:8px}.duo>:last-child:nth-child(odd){grid-column:1/-1}.dirs{background:#d5f2e4!important;color:#0e2a22!important}
+.shape{margin-top:10px;padding:10px 12px;border-radius:8px;background:#4a3a20;color:#fdebc8;font-size:15px}
+.log{margin-top:18px;padding:14px;border-radius:10px;background:var(--well)}.log h4,.trips h4{margin:0;font-size:18px}.log input,.log textarea{background:var(--card)}.log textarea{min-height:64px}
+.log form{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:8px}.log form>.full{grid-column:1/-1}.log input[type=date]{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 10px;width:100%;-webkit-appearance:none;appearance:none}
+.pri{background:var(--mist)!important;color:#10201f;font-weight:600;border-radius:8px}
+.trip{border-top:1px solid var(--line);padding:10px 0 4px;font-size:15px;margin-top:10px;overflow-wrap:anywhere}.trip b{font-weight:600}.trip p{white-space:pre-wrap;color:#cfdadb}.trip button{font-size:14px;padding:4px 10px;margin-left:-10px;color:var(--dim)}
+
+/* alerts sheet and in-app banner */
+dialog{color:var(--ink);background:#1e272b;border:0;border-radius:18px;padding:18px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - var(--st) - 40px);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(6,12,14,.62)}
+dialog .sw{justify-content:space-between;margin:0;min-height:48px;border-top:1px solid var(--line);font-weight:400}dialog .sw b{font-weight:600}
+.tog{-webkit-appearance:none;appearance:none;width:51px!important;height:31px!important;border-radius:16px;background:#4a585e;position:relative;transition:background .2s;margin:0;cursor:pointer}.tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .2s}.tog:checked{background:#2fa873}.tog:checked::after{transform:translateX(20px)}
+.toast{position:fixed;z-index:60;top:calc(var(--st) + 8px);left:50%;width:min(420px,calc(100vw - 20px));translate:-50% 0;display:flex;gap:11px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:20px;background:rgba(48,62,68,.86);-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:0 8px 24px rgba(0,0,0,.4);color:#fff;font-size:15px;line-height:1.35;animation:in .32s cubic-bezier(.2,.9,.3,1)}
+.toast img{width:38px;height:38px;border-radius:9px;flex:none}.toast b{display:block;font-weight:800}.toast span{white-space:pre-line}
+@keyframes in{from{transform:translateY(-130%)}}
 nav.tabs{display:none}
 @media(max-width:760px){:root{--tab:58px}
- nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:40;left:0;right:0;bottom:0;padding:0 env(safe-area-inset-right,0px) var(--sb) env(safe-area-inset-left,0px);background:rgba(24,33,37,.74);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border-top:1px solid rgba(255,255,255,.12)}
+ nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:40;left:0;right:0;bottom:0;padding:0 env(safe-area-inset-right,0px) var(--sb) env(safe-area-inset-left,0px);background:rgba(20,29,32,.74);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border-top:1px solid rgba(255,255,255,.12)}
  nav.tabs button{height:58px;padding:7px 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;line-height:1.1;color:#a9b9bd}
  nav.tabs svg{width:24px;height:24px}
- nav.tabs button[aria-current=true]{color:#bfe3f0;font-weight:600}}
-@media(min-width:761px){#reports{order:-2}#tools{order:-1}#summary,#windows{order:-3}#gear{order:-1}}
-#none + #reports{margin-top:36px}
-@media(prefers-reduced-motion:reduce){button,.btn,.usgs,.next a,article{transition:none}button:active,.btn:active,.usgs:active,.next a:active,article:active{transform:none!important}#live.spin svg{animation-duration:2.5s}}
+ nav.tabs button[aria-current=true]{color:#bff0dc;font-weight:600}
+ dialog{margin:auto auto calc(var(--sb) + 12px)}}
+@media(max-width:400px){.hbtn{padding-inline:11px;font-size:14px}h1{font-size:20px}}
+@media(prefers-reduced-motion:reduce){button,.btn,.usgs,.next a,article,.tog,.tog::after{transition:none}button:active,.btn:active,.usgs:active,.next a:active,article:has(.row:active){transform:none!important}#live.spin svg{animation-duration:2.5s}.toast{animation:none}}
 </style></head><body>
-<header>
-<svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#263840"/><stop offset="1" stop-color="#6f8d96"/></linearGradient><linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9ac4b8"/><stop offset="1" stop-color="#2e7d67"/></linearGradient><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a9c0c6" stop-opacity="0"/><stop offset="1" stop-color="#a9c0c6" stop-opacity=".45"/></linearGradient></defs>
-<path fill="url(#s)" d="M0 0h1200v340H0z"/>
-<path fill="#587580" d="M0 210C120 150 190 190 300 140S480 170 600 150 780 100 900 145s200 10 300-20v215H0z"/>
-<path fill="url(#f)" d="M0 150h1200v80H0z"/>
-<path fill="#3d5760" d="M0 240c100-60 180-30 280-60s200 60 330 62 190-70 320-72 180 20 270-5v175H0z"/>
-<path fill="url(#f)" d="M0 190h1200v70H0z"/>
-<path id="trees2" fill="#273c41"/>
-<path fill="url(#r)" d="M600 243c40 14-60 22-20 36s180 18 120 61H330c10-34 200-42 215-62 12-15 20-22 55-35z"/>
-<path fill="#d9ebe6" opacity=".55" d="M560 280c30 4 70 5 95 14-40-3-75-6-95-14zM470 312c50-6 90 0 130 7-50 3-95 2-130-7z"/>
-<path id="trees1" fill="#161c1f"/>
-</svg>
-<div class="wrap"><h1>Oregon coastal winter steelhead</h1>
-<p>Live river levels and NOAA forecasts. Get the call before you load the truck.</p>
-<div class="flex flex-wrap items-center gap-3" style="margin-top:14px"><span class="badge" id="upd" role="status" style="margin:0">Last Live Fetch: not yet</span><button class="btn" id="live" style="background:#20282c;font-weight:600"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg><span>Refresh Live Data</span></button></div>
-<p id="updh" style="font-size:15px">Loading readings from NOAA.</p></div>
-</header>
+<header><div class="wrap">
+<div class="hrow"><h1>Oregon coastal winter steelhead</h1><button class="hbtn" id="bell" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20.5h4"/></svg>Alerts</button></div>
+<p id="upd" role="status">Last live fetch: not yet</p>
+<div class="acts"><button class="hbtn" id="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg><span>Refresh</span></button><button class="hbtn" id="loc" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M20 4L4 11l7 2 2 7z"/></svg><span>Use My Location</span></button></div>
+<p id="updh" aria-live="polite"></p>
+</div></header>
 <main class="wrap">
-<div class="sum" id="summary" aria-live="polite"><div><span>Best bet today</span><b id="best"></b><span id="bestw"></span></div><div><span>Rivers tracked</span><b>7</b><span id="count"></span></div><div><span id="mon"></span><b id="peak"></b><span id="peakw"></span></div></div>
-
-<div class="next" id="windows"><h2>Next prime windows</h2><p class="dim">When the NOAA forecast puts each river in its prime level range. Color can take longer to clear.</p><ul id="next"></ul></div>
-<div id="tools"><div class="bar">
-<fieldset><legend>Region</legend><div class="seg" id="reg"><button data-k="all">All</button><button data-k="mid">Mid-Coast</button><button data-k="north">North Coast</button></div></fieldset>
-<fieldset><legend>Fishing style</legend><div class="seg" id="sty"><button data-k="all">Any</button><button data-k="bank">Bank</button><button data-k="drift">Drift boat</button></div></fieldset>
-<div class="find"><label class="t" for="q">Search rivers and access points</label><input type="search" id="q" placeholder="Try Moonshine or hatchery"></div>
-</div>
-<fieldset style="margin-top:18px"><legend>Filter by my rod</legend><div class="pills" id="rod"><button data-k="all">All rivers</button><button data-k="lam">Best for Lamiglas float / bobber dog</button><button data-k="spey">Best for 13'6" 7-wt Spey</button><button data-k="bait">Best for baitcaster (Curado 150)</button><button data-k="euro">Small-water / Euro trout backup</button></div></fieldset>
+<div class="panel" id="summary" aria-live="polite"><span class="dim">Best bet today</span><b id="best"></b><span class="dim" id="bestw"></span></div>
+<div class="panel worth" id="worth" aria-live="polite"><h2><i></i><span></span></h2><p></p><div class="vs"></div></div>
+<details class="fold" id="windows"><summary>Next prime windows and season outlook</summary><div><p><b id="mon"></b> <span id="peak"></span> <span class="dim" id="peakw"></span></p><p class="dim" style="margin-top:8px">When the NOAA forecast puts each river in its prime level range. Color can take longer to clear.</p><ul id="next"></ul></div></details>
+<div id="tools"><div class="pills" id="tier" role="group" aria-label="Distance and conditions"><button data-k="all">All</button><button data-k="0">Closest</button><button data-k="1">Mid-Range</button><button data-k="2">Farther</button><button data-k="best">Best Conditions</button></div>
+<p class="dim" id="from"></p>
+<details class="fold" id="more"><summary>Filter by rod, bank or boat</summary><div>
+<fieldset><legend>My rod</legend><div class="pills" id="rod"><button data-k="all">All rivers</button><button data-k="lam">Best for Lamiglas float / bobber dog</button><button data-k="spey">Best for 13'6" 7-wt Spey</button><button data-k="bait">Best for baitcaster (Curado 150)</button><button data-k="euro">Small-water / Euro trout backup</button></div></fieldset>
+<div class="bar" style="margin-top:14px"><fieldset><legend>Fishing style</legend><div class="seg" id="sty"><button data-k="all">Any</button><button data-k="bank">Bank</button><button data-k="drift">Drift boat</button></div></fieldset>
+<div class="find"><label class="t" for="q">Search rivers and access points</label><input type="search" id="q" placeholder="Try Moonshine or hatchery"></div></div></div></details>
 <p class="hit" id="hit" aria-live="polite" hidden></p>
 <div class="scen" id="simbar" hidden><button class="btn" id="reset">Turn off all simulations</button><span class="dim" id="simn"></span></div></div>
-<section class="region" id="mid"><h2>Mid-Coast</h2><p class="dim">Closest to Eugene, about 1 to 2 hours</p><div class="grid"></div></section>
-<section class="region" id="north"><h2>North Coast and Tillamook Basin</h2><p class="dim">About 2½ to 3½ hours from Eugene</p><div class="grid"></div></section>
-<p class="none" id="none" hidden>No river matches those filters. Clear the search or set both filters back to all.</p>
-<div id="reports" class="next" style="background:var(--card)"><h2>Check latest reports</h2><div class="flex flex-wrap gap-2" style="margin-top:12px" id="links"></div></div>
+<section class="region" id="t0"><h2>Closest <span></span></h2><div class="grid"></div></section>
+<section class="region" id="t1"><h2>Mid-Range <span></span></h2><div class="grid"></div></section>
+<section class="region" id="t2"><h2>Farther <span></span></h2><div class="grid"></div></section>
+<section class="region" id="tb"><h2>Best Conditions</h2><p class="dim"></p><div class="grid"></div></section>
+<p class="none" id="none" hidden>No river matches those filters. Clear the search or set the filters back to all.</p>
+<div id="reports" class="panel"><h2 style="font-size:20px">Check latest reports</h2><div class="flex flex-wrap gap-2" style="margin-top:12px" id="links"></div></div>
 <details class="gear" id="gear"><summary>My gear specs</summary><div class="in"><p class="dim">Type your real specs and they show beside the rigging notes on every card. They are saved on this device only.</p></div></details>
+<details class="gear trips" id="trips"><summary>My trip log</summary><div style="padding-bottom:16px"><p class="dim">Add trips from any river's card. They are saved on this device only.</p><div id="alltrips"></div><button class="btn" id="copy" style="margin-top:12px">Copy log as text</button></div></details>
 </main>
 
+<dialog id="dlg" aria-labelledby="dlgh"><div class="hrow" style="margin-bottom:8px"><h2 id="dlgh" style="font-size:22px">River alerts</h2><button id="dlgx" style="font-weight:600;color:var(--mist);margin-right:-10px">Done</button></div>
+<label class="sw"><b>Alerts</b><input type="checkbox" role="switch" class="tog" id="al-on"></label>
+<div id="al-body"><label class="sw"><b>All Prime/Conditional Rivers</b><input type="checkbox" role="switch" class="tog" id="al-all"></label><div id="al-r"></div></div>
+<p class="dim" style="margin-top:10px">You get an alert when a river turns Prime, starts dropping into shape, or is worth the drive with under 0.5" of rain due. Rivers are checked each time the data refreshes.</p>
+<p id="al-st" style="margin-top:10px;font-size:15px"></p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button class="pri" id="al-test">Send Test Alert</button><button class="btn" id="al-ask" hidden>Allow notifications</button></div>
+<p class="src" style="margin-top:12px">iPhone web apps can't check rivers while closed. Background push needs a server or a daily iOS Shortcut / ntfy.sh reminder.</p></dialog>
+
 <section class="guide"><div class="wrap"><h2 style="margin-bottom:18px">When to go and when to stay home</h2>
-<details open><summary>The golden rule: fish the drop</summary><div class="in">
+<details><summary>The golden rule: fish the drop</summary><div class="in">
 <div class="steps"><div style="background:#6b4a33"><b>Rising</b>Chocolate water, moving debris. Fish hug the banks or stop.</div><div style="background:#74603a"><b>Crest</b>Still brown. Stay home and watch the gauge.</div><div style="background:#1f7a5a"><b>Dropping</b>Steelhead green, 1.5 to 3 ft of visibility. Go now.</div><div style="background:#3f6b7c"><b>Low and clear</b>Fish see everything. Go early and go light.</div></div>
 <p>Rain pulls fresh steelhead in from the ocean, but a rising river is cold, dirty and full of debris. When the level falls, silt settles, the current eases and fish spread out of the edges into walking-speed runs and tailouts. They can see your offering but still feel hidden, so they move and bite.</p>
 <p>Best window: the first day or two after the river turns from brown to green. If you can see your boots at knee depth but not at your waist, you are in it.</p></div></details>
@@ -207,8 +254,8 @@ nav.tabs{display:none}
 </div></section>
 
 <footer class="wrap"><p><b>How the call works.</b> The page reads the last few hours of gauge data, works out whether the river is rising, cresting, steady or dropping, and compares the height with each river's ranges. A river that has been steady for a day in its prime range counts as clearing. Visibility is estimated until you set it. The page doesn't know road conditions.</p>
-<p><b>Where the data comes from.</b> Levels and forecasts come from <a href="https://water.noaa.gov">NOAA's National Water Prediction Service</a>. If NOAA can't be reached, the page tries the newer USGS feed at api.waterdata.usgs.gov, which has readings but no forecast. If both fail, it shows the last data saved on this device, with its age. Readings are provisional.</p>
-<p><b>Where the ranges come from.</b> Siuslaw, Alsea, Siletz and Wilson follow published angler guidance: <a href="https://oregonflyfishingblog.com/2009/01/05/monitor-river-levels-for-coastal-winter-steelhead-success/">Oregon Fly Fishing Blog</a> and <a href="https://www.bestfishinginamerica.com/?p=432">Best Fishing in America</a>. Nestucca, Trask and Nehalem are estimates and say so on the card. Drive times are approximate and assume dry roads.</p>
+<p><b>Where the data comes from.</b> Levels and forecasts come from <a href="https://water.noaa.gov">NOAA's National Water Prediction Service</a>. If NOAA can't be reached, the page tries the newer USGS feed at api.waterdata.usgs.gov, which has readings but no forecast. If both fail, it shows the last data saved on this device, with its age. Big Elk Creek comes from USGS only. Readings are provisional. Rain totals are model forecasts from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) at each river's access point, so the upper basin may get more. Your location is used on this device only and isn't sent anywhere.</p>
+<p><b>Where the ranges come from.</b> Siuslaw, Alsea, Siletz and Wilson follow published angler guidance: <a href="https://oregonflyfishingblog.com/2009/01/05/monitor-river-levels-for-coastal-winter-steelhead-success/">Oregon Fly Fishing Blog</a> and <a href="https://www.bestfishinginamerica.com/?p=432">Best Fishing in America</a>. Nestucca, Trask, Big Elk Creek, Salmon River and the North Fork Nehalem are estimates and say so on the card. Distances and drive times are estimates that assume dry roads. From Eugene they are typical road distances. From your own location they are straight-line distance times 1.4, at 47 mph.</p>
 <p><b>Rod picks.</b> Picks follow the water: dirty, steelhead green, or clear and cold. Clarity is estimated from height and trend until you set it. Rigging sizes are general suggestions, and which rivers suit each rod is a judgment call from their size and access.</p>
 <p><b>Rules.</b> Checked against the <a href="https://www.eregulations.com/oregon/fishing/northwest-zone">Northwest Zone regulations</a> on Dec 26, 2026, and they won't update here. Read them again before you fish, along with ODFW's <a href="https://myodfw.com/recreation-report/fishing-report/northwest-zone">current report</a> for in-season changes.</p></footer>
 
@@ -218,50 +265,63 @@ nav.tabs{display:none}
 // Heights in feet. z = [prime from, high from, blown out from]. Change these to match your own experience.
 // pts = paired USGS readings [ft, cfs], used only when a feed gives no flow. lid = NOAA gauge ID, g = USGS gauge ID.
 const R=[
-{id:'siuslaw',lid:'MPLO3',fit:{lam:2,spey:2,bait:3,euro:2},water:'Broad lower tailouts to swing, deep slow slots for hardware',side:'Lake Creek edges',reg:'mid',n:'Siuslaw River',g:'14307620',at:'near Mapleton',drive:'1 hr',style:['drift'],acc:'Drift boat first, some bank',z:[5,7,8.5],min:3,max:12,
+{id:'siuslaw',lat:44.0623,lng:-123.8832,eu:[45,60],town:'Florence',tide:0,peakt:'January through March',lid:'MPLO3',fit:{lam:2,spey:2,bait:3,euro:2},water:'Broad lower tailouts to swing, deep slow slots for hardware',side:'Lake Creek edges',n:'Siuslaw River & Lake Creek',g:'14307620',at:'near Mapleton',style:['drift'],acc:'Drift boat first, some bank',z:[5,7,8.5],min:3,max:12,
  pts:[[2.95,85],[3.99,441],[5.37,1350],[6.5,2470],[7.56,3750],[8.16,4530],[9.24,6080],[10.42,7900],[11.75,10000]],
  drop:'Slow',half:60,runs:[null,[2,5],[3,5]],soft:'Lake Creek below Fish Creek or the North Fork Siuslaw',
- where:'Whittaker Creek to Wildcat is the classic drift. It gets bony below about 5.5 ft. Wildcat to Linslaw Park also fishes well near 5 ft.',
+ where:'Whittaker Creek to Wildcat is the classic drift. It gets bony below about 5.5 ft. Wildcat to Linslaw Park also fishes well near 5 ft. Lake Creek has bank access near Green Creek and can fish while the main river is blown out.',
  fish:'Hatchery fish come from the Whittaker and Letz creek program, with about 100,000 smolts a year.',
  rule:'Steelhead season on the mainstem closes after March 31. Whittaker Creek itself is closed to fishing.'},
-{id:'alsea',lid:'TIDO3',fit:{lam:3,spey:1,bait:2,euro:2},water:'Mostly short runs and pockets that suit a float',side:'North and South forks',reg:'mid',n:'Alsea River',g:'14306500',at:'near Tidewater',drive:'1½ hr',style:['bank','drift'],acc:'Both, strong bank access',z:[4,6.5,8.5],min:2,max:12,
+{id:'alsea',lat:44.386,lng:-123.8318,eu:[78,105],town:'Waldport',tide:0,peakt:'Late December through March',lid:'TIDO3',fit:{lam:3,spey:1,bait:2,euro:2},water:'Mostly short runs and pockets that suit a float',side:'North and South forks',n:'Alsea River',g:'14306500',at:'near Tidewater',style:['bank','drift'],acc:'Both, strong bank access',z:[4,6.5,8.5],min:2,max:12,
  pts:[[1.16,71],[2.15,285],[3.84,1100],[4.86,1800],[6.58,3290],[7.65,4370],[9.56,6570],[11.71,9450]],
  drop:'Medium',half:44,runs:[[.8,3],[2,5.5],[3,5]],soft:'the North Fork Alsea below the hatchery, which often recovers a day or two sooner',
  where:'Bank: North Fork below the hatchery, Mike Bauer Wayside, Blackberry Campground. Boat: Five Rivers to Blackberry, or Blackberry to Mike Bauer. Aim for about 5.5 ft.',
  fish:'Two hatchery stocks: an early one from late November, and a later one bred from wild fish.',
  rule:'No fishing from a boat or any floating device above Mill Creek or on the North and South forks.'},
-{id:'siletz',lid:'SILO3',fit:{lam:2,spey:2,bait:3,euro:1},water:'Long drifts and deep slots, with some swingable tailouts',side:'',reg:'mid',n:'Siletz River',g:'14305500',at:'at Siletz',drive:'2 hr',style:['drift'],acc:'Drift boat first, limited bank',z:[4,6.5,8.5],min:2.5,max:12.5,
+{id:'yaquina',lat:44.6037,lng:-123.8521,eu:[80,115],town:'Newport',tide:0,lid:'',fit:{lam:3,spey:1,bait:2,euro:2},water:'Small-stream pockets and short runs that suit a float',side:'upper Big Elk edges',n:'Yaquina River & Big Elk Creek',g:'14306032',at:'Big Elk Creek near Elk City',style:['bank'],acc:'Mostly bank, limited public access',z:[2,3.3,5],min:1.4,max:10,est:'Estimated range, set by comparing this gauge with the Siletz and Alsea over the past month. The gauge is on Big Elk Creek, not the main Yaquina.',
+ pts:[[1.68,129],[2.04,201],[2.41,297],[2.85,446],[3.22,561],[3.7,705],[4.3,905],[4.93,1140],[6.24,1710],[9.91,3870]],
+ drop:'Very fast',half:17,runs:[null,null,[2,5]],peakt:'January through March',soft:'the upper end of Big Elk Creek, which drops first',
+ where:'Seasonal access along Harlan Road on Big Elk Creek, up to the Grant Creek Bridge deadline. Bank access is limited, so check for private land.',
+ fish:'Mostly wild fish now. Big Elk Creek was once a hatchery stream.',keep:'Big Elk Creek allows one wild steelhead a day and three a year, Dec 1 to Mar 31. The main Yaquina does not: keep only fish with a clipped adipose fin there.',
+ rule:'Wild retention applies on Big Elk Creek only, from the mouth to Grant Creek Bridge. The main Yaquina is open for hatchery steelhead only.'},
+{id:'siletz',lat:44.7151,lng:-123.8873,eu:[92,125],town:'Lincoln City / Newport',tide:0,peakt:'January through March',lid:'SILO3',fit:{lam:2,spey:2,bait:3,euro:1},water:'Long drifts and deep slots, with some swingable tailouts',side:'',n:'Siletz River',g:'14305500',at:'at Siletz',style:['drift'],acc:'Drift boat first, limited bank',z:[4,6.5,8.5],min:2.5,max:12.5,
  pts:[[2.23,72],[3.65,622],[6.72,3270],[7.42,4110],[8.13,5040],[9.6,7120],[12.18,11300]],
  drop:'Fast',half:36,runs:[null,[1.2,5.5],[3,5]],soft:'inside edges near Moonshine Park with plunked bait (best at 7 to 7.5 ft)',
  where:'Boat: Moonshine Park to Twin Bridges, or the "Town Drift" from Illahee to Mill Park. Bank: Moonshine Park. Much of the land below it is private. About 5.5 ft is ideal.',
  fish:'One hatchery stock bred from wild fish, about 50,000 smolts a year. It returns later than old-style early runs.',
  rule:'Closed above the marker 900 ft below Siletz Falls.'},
-{id:'nestucca',lid:'BEAO3',fit:{lam:3,spey:2,bait:2,euro:2},water:'Float-friendly runs, with wider tailouts below Beaver',side:'skinny edges above Blaine',reg:'north',n:'Nestucca River',g:'14303600',at:'near Beaver',drive:'2½ hr',style:['bank','drift'],acc:'Boat below Beaver, bank above Blaine',z:[5.5,7.5,8],min:4,max:12,est:'Estimated range. One guide floats it at 7 to 7.5 ft. Another source says 4 to 5.5 ft, but 4 ft was bone-dry October flow this year.',
+{id:'salmon',lat:45.0114,lng:-123.8853,eu:[112,140],town:'Lincoln City',tide:0,lid:'SRRO3',nofc:1,fit:{lam:3,spey:1,bait:2,euro:2},water:'Small, quick river with pockets and short runs',side:'upper river edges',n:'Salmon River',g:'',at:'at Rose Lodge',style:['bank'],acc:'Bank and wading, better access upstream',z:[21.7,22.7,23.5],min:21,max:26,est:'Estimated range, set by comparing this gauge with the Siletz and Alsea over the past month. This gauge reads about 21 ft at low flow, so the numbers look high.',
+ pts:[[21.28,253],[21.57,344],[21.94,474],[22.27,601],[22.58,731],[22.88,871],[23.18,1030],[23.53,1250],[24.13,1690],[25.45,3070]],
+ drop:'Very fast',half:18,runs:[null,null,[3,5]],peakt:'February and March',soft:'the upper river toward the Van Duzer Corridor, which drops first',
+ where:'Bank access is better higher in the system, along Highway 18. The upper limit is Sulphur Creek, just west of the Van Duzer Corridor.',
+ fish:'Wild fish, with an occasional hatchery stray. There is no regular hatchery run.',keep:'Wild retention is open: one a day and three a year, Jan 1 to Mar 31 and Aug 1 to Dec 31.',
+ rule:'From Knight Park to the milepost 9 bridge, tackle is limited through Dec 31 to single-point metal lures, fly fishing or bobber fishing.'},
+{id:'nestucca',lat:45.2665,lng:-123.8471,eu:[130,160],town:'Pacific City / Hebo',tide:1,peakt:'January through March',lid:'BEAO3',fit:{lam:3,spey:2,bait:2,euro:2},water:'Float-friendly runs, with wider tailouts below Beaver',side:'skinny edges above Blaine',n:'Nestucca River',g:'14303600',at:'near Beaver',style:['bank','drift'],acc:'Boat below Beaver, bank above Blaine',z:[5.5,7.5,8],min:4,max:12,est:'Estimated range. One guide floats it at 7 to 7.5 ft. Another source says 4 to 5.5 ft, but 4 ft was bone-dry October flow this year.',
  pts:[[3.99,77],[5.38,566],[7.88,2930],[8.24,3400],[8.42,3660],[9.18,4790],[11.3,8150],[11.65,8690]],
  drop:'Medium',half:46,runs:[null,[1.8,5.3],[3,5]],soft:'Three Rivers',
  where:'Boat: First Bridge to Farmer Creek or Three Rivers. Bank: mouth of Three Rivers, and public forest along the road above Blaine.',
  fish:'About 140,000 smolts a year bred from wild fish. The old early stock was dropped after 2017.',
  rule:'Moon Creek to Elk Creek closes after March 31.'},
-{id:'wilson',lid:'TLMO3',fit:{lam:3,spey:3,bait:2,euro:2},water:'Boulder runs for a float and broad lower tailouts to swing',side:'Little North Fork and South Fork',reg:'north',n:'Wilson River',g:'14301500',at:'near Tillamook',drive:'3 hr',style:['bank','drift'],acc:'Both, easy Highway 6 bank access',z:[4.5,6,7.5],min:3.5,max:10,
- pts:[[3.62,73],[4.45,415],[6.24,2490],[7.06,4050],[7.94,5890],[8.9,7830]],
- drop:'Fast to fall, slow to clear',half:37,runs:[null,[1.8,5.3],[3,5]],soft:'the Little North Fork or the South Fork below its deadline, or plunk bait on the main river at 6 to 7 ft',
- where:'Boat: Siskeyville down to Sollie Smith. The upper river is hazardous. Bank: Mills Bridge, Ming Creek access near milepost 7, Highway 6 turnouts.',
- fish:'About 150,000 smolts a year bred from wild fish. They start in late December and peak in March.',
- rule:'The Little North Fork and South Fork close to steelhead after March 31.'},
-{id:'trask',lid:'TRAO3',fit:{lam:3,spey:2,bait:2,euro:2},water:'Mixed pockets and runs, with wider swings low down',side:'North and South forks',reg:'north',n:'Trask River',g:'14302480',at:'above Cedar Creek',drive:'3 hr',style:['drift'],acc:'Drift boat first, a few bank spots',z:[7,8.7,9.7],min:5.5,max:13.5,est:'Estimated range. Published advice of 5 to 6 ft doesn\'t fit this gauge, which read 5.6 ft at October low water.',
+{id:'trask',lat:45.4462,lng:-123.7104,eu:[150,185],town:'Tillamook',tide:1,peakt:'February and March',lid:'TRAO3',fit:{lam:3,spey:2,bait:2,euro:2},water:'Mixed pockets and runs, with wider swings low down',side:'North and South forks',n:'Trask River',g:'14302480',at:'above Cedar Creek',style:['drift'],acc:'Drift boat first, a few bank spots',z:[7,8.7,9.7],min:5.5,max:13.5,est:'Estimated range. Published advice of 5 to 6 ft doesn\'t fit this gauge, which read 5.6 ft at October low water.',
  pts:[[5.56,78],[6.31,297],[9.23,2270],[10.18,3200],[10.76,3840],[11.37,4560],[12.93,6620]],
  drop:'Medium',half:48,runs:[null,null,[3,5]],soft:'the North Fork below Bark Shanty Creek or the South Fork below Edwards Creek',
  where:'Boat: Stones Road down to Loren\'s and Lower Trask. Bank: the Dam Hole at milepost 7 and water near the hatchery. Often fishable before the Wilson clears.',
  fish:'No hatchery steelhead are released here, so expect wild fish and a few strays.',
  rule:'Plan on catch and release. Forks close to steelhead after March 31.'},
-{id:'nehalem',lid:'FSSO3',fit:{lam:2,spey:3,bait:3,euro:2},water:'Big, broad main river. The North Fork is float water',side:'North Fork Nehalem',reg:'north',n:'Nehalem and NF Nehalem',g:'14301000',at:'near Foss (main river)',drive:'3½ hr',style:['bank','drift'],acc:'Boat on the main river, bank on the North Fork',z:[3.5,6,7.3],min:1.5,max:13,est:'Estimated range for the main river. This gauge doesn\'t measure the North Fork, which can fish while the main river is blown out.',
+{id:'wilson',lat:45.4759,lng:-123.7251,eu:[152,185],town:'Tillamook',tide:1,peakt:'January through March, strongest in March',lid:'TLMO3',fit:{lam:3,spey:3,bait:2,euro:2},water:'Boulder runs for a float and broad lower tailouts to swing',side:'Little North Fork and South Fork',n:'Wilson River',g:'14301500',at:'near Tillamook',style:['bank','drift'],acc:'Both, easy Highway 6 bank access',z:[4.5,6,7.5],min:3.5,max:10,
+ pts:[[3.62,73],[4.45,415],[6.24,2490],[7.06,4050],[7.94,5890],[8.9,7830]],
+ drop:'Fast to fall, slow to clear',half:37,runs:[null,[1.8,5.3],[3,5]],soft:'the Little North Fork or the South Fork below its deadline, or plunk bait on the main river at 6 to 7 ft',
+ where:'Boat: Siskeyville down to Sollie Smith. The upper river is hazardous. Bank: Mills Bridge, Ming Creek access near milepost 7, Highway 6 turnouts.',
+ fish:'About 150,000 smolts a year bred from wild fish. They start in late December and peak in March.',
+ rule:'The Little North Fork and South Fork close to steelhead after March 31.'},
+{id:'nfnehalem',lat:45.7679,lng:-123.844,eu:[175,215],town:'Nehalem',tide:1,ref:1,lid:'FSSO3',fit:{lam:3,spey:1,bait:2,euro:2},water:'Pockets and short runs that suit a float',side:'upper river edges',n:'North Fork Nehalem',g:'14301000',at:'main Nehalem near Foss, for reference',style:['bank'],acc:'Mostly bank, busiest at the hatchery',z:[3.5,6,7.3],min:1.5,max:13,est:'The North Fork has no gauge. This level is the main Nehalem near Foss, which is much bigger and slower to clear. The hatchery fishing line, 503-368-5670, is the better check.',
  pts:[[1.62,145],[2.87,521],[7.32,4750],[7.79,5560],[9.58,9490],[10.54,12100],[12.35,17900]],
- drop:'Very slow to clear',half:48,runs:[[.8,3.2],[2,5.2],[3,5]],soft:'the North Fork Nehalem around the hatchery',
- where:'North Fork: hatchery bank water and an accessible fishing dock. Expect crowds. Main river: large, best by boat, and often the pick when everything else is low and clear.',
- fish:'About 90,000 smolts a year, all on the North Fork: an early stock plus a wild-bred stock. The main river gets no hatchery releases.',
- rule:'Above the Highway 26 bridge at Elsie, steelhead closes after March 31.'}];
+ drop:'Faster than the main river',half:0,runs:[[.8,3.2],[1.8,5.2],[3,5]],peakt:'Hatchery fish December and January, wild fish February and March',soft:'the holes below the hatchery',
+ where:'The hatchery on Highway 53 and the holes below it. Expect crowds. The platform there is only for anglers with a disability permit. Directions go to the Aldervale boat ramp, lower on the North Fork.',
+ fish:'About 90,000 smolts a year: an early stock plus a wild-bred stock.',
+ rule:'Open for hatchery steelhead all year, up to the 4th bridge on Hamlet Road.'}];
 const NOAA='https://api.water.noaa.gov/nwps/v1/gauges/',USGS='https://api.waterdata.usgs.gov/ogcapi/v1/collections/continuous/items';
 let SP=3;const H36=36e5,MIN=6e4;
+// Big Elk Creek has no NOAA gauge, so its lid is empty. ref = no gauge on this stream, the level is a neighbor's.
 for(const r of R){r.obs=[];r.fc=[];r.src='';r.state='load';r.msg=''}
 const PT=(t,o)=>new Date(t).toLocaleString('en-US',{timeZone:'America/Los_Angeles',...o}),when=t=>PT(Math.round(t/H36)*H36,{hour:'numeric'})+' '+PT(t,{weekday:'short',month:'short',day:'numeric'});
 // stretches of 12 hours or more when the forecast sits inside the prime range
@@ -269,7 +329,7 @@ function wins(r){const p=[r.obs.at(-1),...r.fc].filter(Boolean),[a,b]=r.z,W=[];l
  for(let i=1;i<p.length;i++){const[t0,h0]=p[i-1],[t1,h1]=p[i],x=v=>t0+(t1-t0)*(v-h0)/(h1-h0),In=h=>h>=a&&h<=b;
   if(In(h0)!=In(h1)){const c=x(In(h0)?(h1>b?b:a):(h0>b?b:a));if(In(h1))on=c;else{if(c-on>=12*H36)W.push([on,c]);on=null}}}
  if(on!=null&&p.length>1&&p.at(-1)[0]-on>=12*H36)W.push([on,null]);return W}
-function outlook(r){const e=r.obs.at(-1);if(!e)return'No live readings loaded.';if(!r.fc.length)return'No NOAA forecast is available for this gauge right now. The graph shows observed levels only.';
+function outlook(r){const e=r.obs.at(-1);if(!e)return'No live readings loaded.';if(!r.fc.length)return !r.lid||r.nofc?'NOAA does not publish a forecast for this gauge. The graph shows observed levels only.':'No NOAA forecast is available for this gauge right now. The graph shows observed levels only.';
  const c=r.fc.filter(p=>p[0]<=e[0]+48*H36).reduce((m,p)=>p[1]>m[1]?p:m,e),w=wins(r)[0],end=PT(r.fc.at(-1)[0],{month:'short',day:'numeric'});
  let s=c[1]-e[1]>.03?`Forecast crest near ${c[1].toFixed(1)} ft around ${when(c[0])}. `:'Past its crest and falling. ';
  const z=r.fc.at(-1)[1];if(!w&&z>=r.z[0]&&z<=r.z[1])return s+`It reaches the prime range only at the end of the forecast, ${end}.`;
@@ -285,9 +345,15 @@ const toCfs=(r,h)=>{const[a,b]=seg(r.pts,0,h),A=Math.sqrt(a[1]),B=Math.sqrt(b[1]
 const toFt=(r,q)=>{const[a,b]=seg(r.pts,1,q),A=Math.sqrt(a[1]),B=Math.sqrt(b[1]);return Math.max(0,a[0]+(b[0]-a[0])*(Math.sqrt(q)-A)/(B-A))};
 const zone=(r,h)=>h<r.z[0]?'low':h<=r.z[1]?'prime':h<=r.z[2]?'high':'blown';
 const VIS={d:'under 1.5 ft',g:'1.5 to 3 ft',c:'over 3 ft'},CN={d:'Dirty',g:'Steelhead green',c:'Clear'};
-const guess=(r,s)=>{const z=zone(r,s.h);return z=='blown'||z=='high'||s.t=='rise'?'d':z=='low'||s.t=='low'?'c':s.t=='crest'?'d':'g'};
+const guess=(r,s)=>{const z=zone(r,s.h);if(r.ref&&z=='high'&&s.t=='drop')return'g';return z=='blown'||z=='high'||s.t=='rise'?'d':z=='low'||s.t=='low'?'c':s.t=='crest'?'d':'g'};
 const vis=(r,s)=>s.c||guess(r,s);
-function call(r,s){const o=call0(r,s),z=zone(r,s.h);if(!s.c||z=='blown'||z=='high'||s.t=='rise')return o;
+// no gauge on this stream: read the neighbor's level loosely and never say GO
+function refCall(r,s){const z=zone(r,s.h),e='There is no gauge here. The main Nehalem near Foss is ';
+ if(s.t=='rise')return{k:0,c:'no',v:'LIKELY NO-GO — Reference Gauge Rising',w:e+'rising fast, so expect the North Fork to be coloring up too.'};
+ if(z=='blown')return s.t=='drop'?{k:.8,c:'mid',v:'CHECK FIRST — No Gauge Here',w:e+'still blown out but dropping. The North Fork is smaller and can clear sooner. Call the hatchery fishing line at 503-368-5670 before you drive.'}:{k:.2,c:'no',v:'LIKELY NO-GO — Reference Gauge Blown Out',w:e+'blown out and not dropping yet.'};
+ if(z=='low'||s.t=='low')return{k:1,c:'lowv',v:'LIKELY LOW — Go Light and Stealthy',w:e+'low, so the North Fork is probably low and clear. Fish first light with small, natural offerings.'};
+ return s.t=='drop'?{k:1.3,c:'mid',v:'LIKELY IN SHAPE — Call Ahead',w:e+`${z=='prime'?'in range':'high'} and dropping, which is usually a good sign for the smaller North Fork. Confirm with the hatchery fishing line, 503-368-5670.`}:{k:.8,c:'mid',v:'CHECK FIRST — No Gauge Here',w:e+'near its crest. Call the hatchery fishing line at 503-368-5670 before you drive.'}}
+function call(r,s){if(r.ref)return refCall(r,s);const o=call0(r,s),z=zone(r,s.h);if(!s.c||z=='blown'||z=='high'||s.t=='rise')return o;
  if(s.c=='d')return{k:1,c:'mid',v:'CONDITIONAL — Fish Soft Water/Tribs',w:`The level is fine but the water is still dirty. Fish close to the bank, or try ${r.soft}.`};
  if(z=='low')return o;
  if(s.c=='c')return call0(r,{h:s.h,t:'low'});
@@ -330,13 +396,12 @@ const offs=r=>{if(!S[r.id])return 9;const h=S[r.id].h,[a,b,c]=r.z;return Math.mi
 const score=(r,k)=>(match(r,k)?100:0)+verdict(r,S[r.id]).k*10+r.fit[k]*3-offs(r);
 const cfsAt=(r,p)=>p[2]??num(toCfs(r,p[1]));
 
-// ---- storage: your settings, notes and the last good data stay in this browser ----
+// ---- storage: your settings, trip log and the last good data stay in this browser ----
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-let S={},M={},F={reg:'all',sty:'all',rod:'all'},N=get('steelhead-notes-v1',{});
+let S={},M={},F={tier:'all',sty:'all',rod:'all'};
 {const o=get(KEY,{});for(const r of R){const m=o.M?.[r.id]||{};M[r.id]={m:m.m===true&&Number.isFinite(m.h)&&!!T[m.t],h:m.h,t:m.t,c:'',w:['cold','warm'].includes(m.w)?m.w:''}}
- if(['all','mid','north'].includes(o.F?.reg)&&['all','bank','drift'].includes(o.F?.sty))F={reg:o.F.reg,sty:o.F.sty,rod:ROD[o.F.rod]?o.F.rod:'all'}}
+ const p=(v,a)=>a.includes(v)?v:'all';F={tier:p(o.F?.tier,['0','1','2','best']),sty:p(o.F?.sty,['bank','drift']),rod:ROD[o.F?.rod]?o.F.rod:'all'}}
 const save=()=>put(KEY,{M,F});
-
 // ---- trend, worked out from the readings themselves ----
 function trend(r){const e=r.obs.at(-1),at=h=>r.obs.filter(p=>p[0]<=e[0]-h*H36).at(-1)||r.obs[0],d=e[1]-at(8)[1],day=r.obs.filter(p=>p[0]>=e[0]-24*H36),rose=e[1]-Math.min(...day.map(p=>p[1])),hiD=Math.max(...day.map(p=>p[1])),up=Math.max(e[1],...r.fc.filter(p=>p[0]<=e[0]+12*H36).map(p=>p[1]))-e[1];
  const mv=`${Math.abs(d).toFixed(1)} ft in the last ${Math.max(1,Math.round((e[0]-at(8)[0])/H36))} hours`;
@@ -347,6 +412,58 @@ function trend(r){const e=r.obs.at(-1),at=h=>r.obs.filter(p=>p[0]<=e[0]-h*H36).a
 function sync(r){const m=M[r.id],e=r.obs.at(-1);if(m.m){S[r.id]={h:m.h,t:m.t,s:'sim',c:m.c,w:m.w};return}
  if(!e){S[r.id]=null;return}const[t,label]=trend(r);r.label=label;S[r.id]={h:e[1],t,s:Date.now()-e[0]>6*H36?'old':'live',c:m.c,w:m.w}}
 
+// ---- where you are: drive estimates and distance tiers ----
+const EUG={lat:44.0521,lng:-123.0868},TIDE=[['9435380','Newport'],['9437540','Garibaldi']];
+const FACTOR=1.4,MPH=47; // straight-line miles to road miles, then a typical coast-road average speed
+let U=get('steelhead-place-v1',{on:false});if(!Number.isFinite(U.lat)||!Number.isFinite(U.lng))U={on:!!U.on};
+const crow=(a,b)=>{const d=Math.PI/180,x=Math.sin((b.lat-a.lat)*d/2)**2+Math.cos(a.lat*d)*Math.cos(b.lat*d)*Math.sin((b.lng-a.lng)*d/2)**2;return 7918*Math.asin(Math.sqrt(x))};
+const here=()=>U.on&&Number.isFinite(U.lat);
+function places(){const eug=!here()||crow(U,EUG)<8; // in or near Eugene, typical road figures beat the formula
+ for(const r of R){if(eug)[r.mi,r.min]=r.eu;else{r.mi=crow(U,r)*FACTOR;r.min=r.mi/MPH*60}}
+ [...R].sort((a,b)=>a.min-b.min).forEach((r,i)=>{r.tier=Math.floor(i/3)})}
+const dur=m=>{m=Math.max(5,Math.round(m/5)*5);const h=Math.floor(m/60),x=m%60;return h?`${h} hr${x?' '+x:''}`:x+' min'},far=r=>`${Math.max(1,Math.round(r.mi))} mi, ${dur(r.min)}`;
+const from=()=>here()?'you':'Eugene';
+function locUI(msg){const b=$('loc');b.classList.toggle('on',here());b.setAttribute('aria-pressed',here());b.lastElementChild.textContent=here()?'Using My Location':'Use My Location';
+ $('from').textContent=msg||(here()?'Drive times are estimated from your location. Tap Using My Location to go back to Eugene.':'Drive times are from Eugene, OR.')}
+function locate(quiet){return new Promise(ok=>{const bad=m=>{U.on=false;put('steelhead-place-v1',U);places();locUI(m);ok(false)};
+ if(!navigator.geolocation)return bad('This browser can\'t share a location, so drive times are from Eugene, OR.');
+ if(!quiet)$('loc').lastElementChild.textContent='Finding you';
+ navigator.geolocation.getCurrentPosition(p=>{U={on:true,lat:p.coords.latitude,lng:p.coords.longitude};put('steelhead-place-v1',U);places();locUI();ok(true)},
+  e=>{if(quiet&&e.code!=1&&here())return ok(false);bad(e.code==1?'Location is off for this app, so drive times are from Eugene, OR. Turn it on in iPhone Settings, Privacy, Location Services.':'Your location could not be found, so drive times are from Eugene, OR.')},{enableHighAccuracy:false,timeout:12000,maximumAge:6e5})})}
+places();
+
+// ---- 48-hour rain from Open-Meteo, one request for all rivers ----
+{const o=get('steelhead-rain-v1',{});if(Date.now()-o.at<6*H36)for(const r of R)if(Number.isFinite(o.v?.[r.id]))r.rain=o.v[r.id]}
+async function rain(){try{const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${R.map(r=>r.lat)}&longitude=${R.map(r=>r.lng)}&hourly=precipitation&precipitation_unit=inch&forecast_hours=48&timezone=GMT`),a=Array.isArray(j)?j:[j],v={};
+  R.forEach((r,i)=>{const h=a[i]?.hourly?.precipitation;if(Array.isArray(h)&&h.filter(Number.isFinite).length>=40)v[r.id]=h.reduce((s,x)=>s+(+x||0),0)});
+  if(!Object.keys(v).length)throw Error('it sent no rain totals');for(const r of R)r.rain=v[r.id];put('steelhead-rain-v1',{at:Date.now(),v});return true}
+ catch{const o=get('steelhead-rain-v1',{});if(!(Date.now()-o.at<6*H36))for(const r of R)r.rain=undefined;return false}}
+const wet=r=>r.rain,inches=r=>r.rain<.05?(r.rain>0?'under 0.1"':'0"'):r.rain.toFixed(1)+'"';
+const rainLine=r=>wet(r)==null?'':wet(r)>=1?` ${inches(r)} of rain is due in the next 48 hours, enough to push a small river back up.`:wet(r)>=.5?` ${inches(r)} of rain is due in the next 48 hours, so watch for a bump.`:` Only ${inches(r)} of rain is due in the next 48 hours.`;
+
+// ---- when a high, dropping river should reach its prime range ----
+// Uses the last 12 hours of slope, slowing as the level nears the bottom of the range.
+function eta(r){const e=r.obs.at(-1);if(!e||r.ref||Date.now()-e[0]>6*H36||trend(r)[0]!='drop'||e[1]<=r.z[1])return null;
+ const p=r.obs.filter(x=>x[0]<=e[0]-12*H36).at(-1)||r.obs[0],rate=(p[1]-e[1])/((e[0]-p[0])/H36);if(!(rate>.004))return null;
+ const base=r.z[0];return Math.log((e[1]-base)/(r.z[1]-base))*(e[1]-base)/rate}
+const soon=h=>h<12?'within about 12 hours':h<36?'tomorrow':h<168?`in about ${Math.round(h/24)} days`:'in more than a week';
+function shapeUp(r){if(M[r.id].m)return'';const h=eta(r);if(h==null)return'';
+ const w=wins(r)[0],n=w&&w[0]>Date.now()?` NOAA's forecast says ${when(w[0])}.`:'';
+ return`Dropping. At this rate it reaches the prime range ${soon(h)}${h<168?', so check back then':''}.${n}${wet(r)>=.75?' The rain on the way could push that back.':''}`}
+
+// ---- worth the drive? compares gauged rivers only, using live levels, trend and rain ----
+const real=r=>{const e=r.obs.at(-1);if(!e||Date.now()-e[0]>6*H36)return null;return{h:e[1],t:trend(r)[0],s:'live',c:M[r.id].c,w:M[r.id].w}};
+const wetPen=r=>wet(r)>=1.5?8:wet(r)>=1?5:wet(r)>=.5?2:0;
+const cond=(r,s)=>call(r,s).k*10-Math.min(3,s.h>r.z[1]?(s.h-r.z[1])/(r.z[2]-r.z[1]):s.h<r.z[0]?(r.z[0]-s.h)/(r.z[1]-r.z[0]):0)*3-wetPen(r)+(s.t=='drop'?1:0);
+const TW={rise:'rising',crest:'near its crest',drop:'dropping',low:'clear'},slope=r=>{const e=r.obs.at(-1),p=r.obs.filter(x=>x[0]<=e[0]-12*H36).at(-1)||r.obs[0];return e[1]-p[1]},tw=(r,s)=>s.t=='drop'&&slope(r)>-.05?'steady':TW[s.t],say=(r,s)=>({low:'low'+(s.t=='rise'?' and rising':' and clear'),prime:'in its prime range and '+tw(r,s),high:(tw(r,s)=='dropping'?'high but ':'high and ')+tw(r,s),blown:(tw(r,s)=='dropping'?'blown out but ':'blown out and ')+tw(r,s)})[zone(r,s.h)];
+function drive(){const L=R.filter(r=>!r.ref).map(r=>({r,s:real(r)})).filter(x=>x.s).map(x=>({...x,k:call(x.r,x.s).k,q:cond(x.r,x.s)})).sort((a,b)=>b.q-a.q||a.r.min-b.r.min),n=L.find(x=>!x.r.tier),f=L.find(x=>x.r.tier);
+ if(!n||!f)return null;const ex=dur(f.r.min-n.r.min),h=eta(f.r),ready=f.k>=1&&!(wet(f.r)>=1)&&f.s.t!='rise'&&(f.s.h<=f.r.z[1]||h!=null&&h<=18),go=ready&&f.q-n.q>=5,N=n.r.short,X=f.r.short;
+ const rn=wet(f.r)!=null?` with ${inches(f.r)} of rain due`:'';
+ return{n,f,go,why:go?`${X} is ${say(f.r,f.s)}${rn}, while ${N} is ${say(n.r,n.s)}, so the extra ${ex} each way pays off.`
+  :n.k<1&&f.k<1?`No gauged river is ready yet, near or far, so a long drive won't help today.`
+  :f.q>n.q&&!ready?`${X} is the best option farther out, but ${f.k>=1&&wet(f.r)>=1?`${inches(f.r)} of rain is due there`:`it is still ${say(f.r,f.s)}`}, so it isn't worth an extra ${ex} each way yet.`
+  :n.q>=f.q?`${N} is ${say(n.r,n.s)}, and nothing farther out is in better shape.`:`${X} is only slightly better than ${N}, not enough for an extra ${ex} each way.`}}
+for(const r of R)r.short=r.n.replace(/ River.*/,'').replace('Yaquina','Big Elk Creek').replace('Salmon','Salmon River');
 // ---- live data ----
 async function getJSON(url){let err;for(let i=0;i<2;i++){const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);
  try{const x=await fetch(url,{cache:'no-store',signal:c.signal});if(!x.ok)throw Error('the server answered '+x.status);return await x.json()}
@@ -358,7 +475,7 @@ const thin=a=>{const o=[];for(const p of a)if(!o.length||p[0]-o.at(-1)[0]>=55*MI
 function series(x){if(!x?.data)return[];const ft=/flow|cfs/i.test(x.primaryName+' '+x.primaryUnits)?['secondary','primary','primaryUnits']:['primary','secondary','secondaryUnits'],mul=/k/i.test(x[ft[2]]||'')?1000:1;
  return x.data.map(d=>{const q=d[ft[1]];return[Date.parse(d.validTime),d[ft[0]]==null?NaN:+d[ft[0]],q==null||+q<0?null:Math.round(+q*mul)]})}
 // stageflow has readings plus about a week of forecast; its /forecast address adds a few more days, so use that when it loads
-async function noaa(r){const[j,far]=await Promise.all([getJSON(NOAA+r.lid+'/stageflow'),getJSON(NOAA+r.lid+'/stageflow/forecast').catch(()=>null)]);if((far?.data?.length||0)>(j.forecast?.data?.length||0))j.forecast=far;const obs=thin(clean(series(j.observed),Date.now()-5*24*H36));if(!obs.length)throw Error('it sent no recent readings');
+async function noaa(r){const[j,far]=await Promise.all([getJSON(NOAA+r.lid+'/stageflow'),r.nofc?null:getJSON(NOAA+r.lid+'/stageflow/forecast').catch(()=>null)]);if((far?.data?.length||0)>(j.forecast?.data?.length||0))j.forecast=far;const obs=thin(clean(series(j.observed),Date.now()-5*24*H36));if(!obs.length)throw Error('it sent no recent readings');
  const last=obs.at(-1)[0];let fc=clean(series(j.forecast),0).filter(p=>p[0]>last);const iss=Date.parse(j.forecast?.issuedTime);
  if(!fc.length||Date.now()-iss>48*H36)fc=[]; // ignore an expired forecast
  return{obs,fc,src:'NOAA'}}
@@ -367,34 +484,59 @@ async function usgs(r){const one=async p=>{const j=await getJSON(`${USGS}?f=json
  try{const q=new Map((await one('00060')).map(p=>[p[0],Math.round(p[1])]));for(const p of obs){const v=q.get(p[0]);if(v>=0)p[2]=v}}catch{}
  return{obs,fc:[],src:'USGS'}}
 async function load(r){r.state='load';showStatus(r);
- try{let d;try{d=await noaa(r);r.msg=''}catch(e){r.msg='NOAA failed: '+e.message;d=await usgs(r)}
-  Object.assign(r,d,{state:d.src=='NOAA'?'ok':'warn',got:Date.now()});put('steelhead-data-'+r.id,{obs:r.obs,fc:r.fc,src:r.src,got:r.got})}
- catch(e){r.state='bad';r.msg=(r.msg||'NOAA failed')+'. USGS failed: '+e.message}
+ try{let d;r.msg='';if(!r.lid)d=await usgs(r);else try{d=await noaa(r)}catch(e){r.msg='NOAA failed: '+e.message;if(!r.g)throw e;d=await usgs(r)}
+  Object.assign(r,d,{state:d.src=='NOAA'||!r.lid?'ok':'warn',got:Date.now()});put('steelhead-data-'+r.id,{obs:r.obs,fc:r.fc,src:r.src,got:r.got})}
+ catch(e){r.state='bad';r.msg=r.lid&&r.g?r.msg+'. USGS failed: '+e.message:(r.lid?'NOAA':'USGS')+' failed: '+e.message}
  sync(r);draw(r);chart(r);showStatus(r)}
 let busy=false,last=0;
-async function refresh(){if(busy)return;busy=true;const b=$('live');b.disabled=true;b.classList.add('spin');b.lastElementChild.textContent='Refreshing';$('updh').textContent='Loading readings from NOAA.';
- await Promise.all(R.map(load));busy=false;b.disabled=false;b.classList.remove('spin');b.lastElementChild.textContent='Refresh Live Data';last=Date.now();
- const n=R.filter(r=>r.state!='bad').length,got=Math.max(0,...R.map(r=>r.got||0));
- $('upd').textContent=got?'Last Live Fetch: '+PT(got,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Last Live Fetch: none yet';$('upd').style.background=n==7?'':'var(--high)';
- $('updh').textContent=n==7?'All 7 rivers loaded.'+(R.some(r=>r.state=='warn')?' Some came from USGS without a forecast.':''):n?`${n} of 7 rivers loaded. The others say what went wrong on their cards.`:'Could not reach NOAA or USGS. Check your connection, then tap Refresh Live Data.';
- next();filt()}
+async function refresh(){if(busy)return;busy=true;const b=$('live');b.disabled=true;b.classList.add('spin');b.lastElementChild.textContent='Refreshing';
+ const wetOK=rain();if(U.on)await Promise.race([locate(true),new Promise(z=>setTimeout(z,3000))]);
+ await Promise.all(R.map(load));const w=await wetOK;busy=false;b.disabled=false;b.classList.remove('spin');b.lastElementChild.textContent='Refresh';last=Date.now();
+ const n=R.filter(r=>r.state!='bad').length;stamp(n);
+ $('updh').textContent=[n==9?'':n?`${9-n} ${n==8?'river':'rivers'} didn't load. The card says why.`:'Could not reach NOAA or USGS. Check your connection, then tap Refresh.',w?'':'Rain forecast didn\'t load.'].filter(Boolean).join(' ');
+ R.forEach(draw);next();filt();alerts()}
+function stamp(n){const got=Math.max(0,...R.map(r=>r.got||0));$('upd').textContent=got?`Last live fetch: ${PT(got,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${n!=null?` (${n} of 9 rivers)`:''}`:'Last live fetch: none yet'}
 $('live').onclick=refresh;
+$('loc').onclick=async()=>{if(here()){U={on:false};put('steelhead-place-v1',U);places();locUI()}else await locate();R.forEach(draw);filt()};
 // reopening the app: refresh if the data is over 15 minutes old, or sooner if the last try had a failure
 const wake=()=>{if(!document.hidden&&last&&Date.now()-last>(R.some(r=>r.state=='bad')?1:15)*MIN)refresh()};
 document.addEventListener('visibilitychange',wake);addEventListener('pageshow',wake);addEventListener('online',wake);
 function showStatus(r){const el=$(r.id).querySelector('.live'),e=r.obs.at(-1),t=e?`reading from ${PT(e[0],{weekday:'short',hour:'numeric',minute:'2-digit'})}`:'';el.className='live '+(r.state=='load'?'':r.state);
- el.querySelector('span').textContent=r.state=='load'?'Loading live data'+(e?', showing saved '+t:''):r.state=='ok'?`NOAA, ${t}. ${r.label||''}`:r.state=='warn'?`USGS, ${t}. ${r.label||''}. No forecast from this source. ${r.msg}`:`${r.msg}. ${e?'Showing saved data, '+t+'.':'Open the official gauge below.'}`}
+ el.querySelector('span').textContent=r.state=='load'?'Loading live data'+(e?', showing saved '+t:''):r.state=='ok'?`${r.src}, ${t}. ${r.label||''}`:r.state=='warn'?`USGS, ${t}. ${r.label||''}. No forecast from this source. ${r.msg}`:`${r.msg}. ${e?'Showing saved data, '+t+'.':'Open the official gauge below.'}`}
 
+// ---- trip and catch log ----
+const LK='steelhead-log-v1';let LOG=get(LK,null);const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
+if(!Array.isArray(LOG)){LOG=[];const N=get('steelhead-notes-v1',{}); // bring over notes from the earlier version; the originals stay put
+ for(const[k,v]of Object.entries(N||{}))if(typeof v=='string'&&v.trim())LOG.push({id:'n-'+k,river:k=='nehalem'?'nfnehalem':k,date:'',level:'',rig:'',hook:'',notes:v});if(LOG.length)put(LK,LOG)}
+LOG=LOG.filter(t=>t&&typeof t=='object').map(t=>{const o={};for(const k of['id','river','date','level','rig','hook','notes'])o[k]=String(t[k]??'');return o});
+const day=d=>/^\d{4}-\d\d-\d\d$/.test(d)?new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Earlier note';
+const LOGF=r=>`<section class="log"><h4>Trip and catch log</h4><form>
+<div><label class="t" for="${r.id}-ld">Date</label><input type="date" id="${r.id}-ld" name="date" required></div><div><label class="t" for="${r.id}-ll">Water level</label><input type="text" id="${r.id}-ll" name="level" maxlength="60"></div>
+<div><label class="t" for="${r.id}-lr">Lure or rig</label><input type="text" id="${r.id}-lr" name="rig" maxlength="120" placeholder="Pink jig, 3/8 float"></div><div><label class="t" for="${r.id}-lh">Hookups</label><input type="number" id="${r.id}-lh" name="hook" inputmode="numeric" min="0" max="99" placeholder="0"></div>
+<div class="full"><label class="t" for="${r.id}-ln">Notes</label><textarea id="${r.id}-ln" name="notes" maxlength="2000" placeholder="Run, clarity, who told you"></textarea></div><button class="pri full">Save Trip</button></form><div class="mine"></div></section>`;
+const trip=(t,all)=>`<div class="trip"><b>${day(t.date)}${all?', '+esc(R.find(r=>r.id==t.river)?.n||t.river):''}</b><div class="dim">${esc([t.level,t.rig,t.hook!==''?t.hook+(t.hook=='1'?' hookup':' hookups'):''].filter(Boolean).join(', '))}</div>${t.notes?`<p>${esc(t.notes)}</p>`:''}<button data-del="${esc(t.id)}">Delete</button></div>`;
+function trips(){const S=[...LOG].sort((a,b)=>b.date.localeCompare(a.date));for(const r of R)$(r.id).querySelector('.mine').innerHTML=S.filter(t=>t.river==r.id).map(t=>trip(t)).join('');
+ $('alltrips').innerHTML=S.map(t=>trip(t,1)).join('')||'<p style="margin-top:10px">No trips saved yet.</p>';$('copy').hidden=!S.length}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete'}},4000);return}
+ LOG=LOG.filter(t=>t.id!=b.dataset.del);put(LK,LOG);trips()});
+const lvl=r=>{const e=r.obs.at(-1);return e&&!r.ref?`${e[1].toFixed(1)} ft, ${cfsAt(r,e).toLocaleString('en-US')} cfs`:''};
+function logUI(r){const f=$(r.id).querySelector('form'),el=f.elements,fill=()=>{if(!el.date.value)el.date.value=today();if(!el.level.dataset.own)el.level.value=el.date.value==today()?lvl(r):''};r.fill=fill;
+ el.level.oninput=()=>{el.level.dataset.own=1};el.date.onchange=fill;
+ f.onsubmit=e=>{e.preventDefault();const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),river:r.id};for(const k of['date','level','rig','hook','notes'])t[k]=el[k].value.trim();
+  LOG.push(t);if(!put(LK,LOG)){LOG.pop();toast('Trip not saved','This browser would not store it. Copy your notes somewhere safe.');return}
+  f.reset();delete el.level.dataset.own;fill();trips();document.activeElement?.blur();toast('Trip saved',`${r.n}, ${day(t.date)}`)}}
 const now=new Date(),mi=(now.getMonth()+2)%12,pos=mi<6?mi+(now.getDate()-1)/31:null;
-const RUN=[['e','Early hatchery','No early hatchery run'],['m','Main hatchery','No hatchery releases'],['w','Peak wild','']];
+const RUN=[['e','Early hatchery','No early hatchery run'],['m','Main hatchery','No regular hatchery run'],['w','Peak wild','']];
 for(const r of R){const w=r.max-r.min,[a,b,c]=r.z,Q=h=>num(toCfs(r,h)).toLocaleString('en-US');
- document.querySelector(`#${r.reg} .grid`).insertAdjacentHTML('beforeend',`<article id="${r.id}">
-<div class="top"><div><h3>${r.n}</h3><span class="dim">USGS ${r.g} ${r.at}</span></div><div class="drive">${r.drive}<br><span class="dim">from Eugene</span></div></div>
+ document.querySelector('#t0 .grid').insertAdjacentHTML('beforeend',`<article id="${r.id}">
+<h3><button class="row" aria-expanded="false" aria-controls="${r.id}-b"></button></h3><div class="body" id="${r.id}-b" hidden>
+<p class="dim">${r.g?'USGS '+r.g:'NOAA '+r.lid} ${r.at}. ${r.town}.</p>
 <div class="v"></div><p class="why"></p>
 <div class="live" role="status"><i></i><span></span></div>
 <div class="ghead"><div class="lg"><span><svg><path d="M0 4h26" stroke="#d5eef6" stroke-width="2.5"/></svg>Observed</span><span><svg><path d="M0 4h26" stroke="#d5eef6" stroke-width="2.5" stroke-dasharray="5 4"/></svg>NOAA forecast</span></div><div class="seg"><button data-sp="3">3 days ahead</button><button data-sp="10">All</button></div></div>
 <div class="hyd"><canvas role="img" aria-label="${r.n} water level graph"></canvas><div class="msg">Loading river levels</div></div>
-<p class="fv"></p>
+<p class="shape" hidden></p><p class="fv"></p>
+<div class="duo"><a class="usgs dirs" href="https://maps.apple.com/?daddr=${r.lat},${r.lng}" target="_blank" rel="noopener">Directions</a><a class="usgs" href="https://forecast.weather.gov/MapClick.php?lat=${r.lat}&lon=${r.lng}" target="_blank" rel="noopener">NOAA Weather</a></div><p class="src">Directions go to ${r.ref?'the Aldervale boat ramp':r.id=='yaquina'?'the Big Elk Creek gauge near Elk City':'the river gauge '+r.at}, not a marked parking spot.</p>
 <div class="key"><div style="--c:var(--low)"><b>Low</b>under ${f1(a)} ft<span>${Q(a)} cfs</span></div><div style="--c:var(--go)"><b>Prime</b>${f1(a)}–${f1(b)} ft<span>to ${Q(b)} cfs</span></div><div style="--c:var(--high)"><b>High</b>to ${f1(c)} ft<span>${Q(c)} cfs</span></div><div style="--c:var(--blown)"><b>Blown</b>over ${f1(c)} ft</div></div>
 ${r.est?`<p class="src">${r.est}</p>`:''}
 <label class="sw"><input type="checkbox" id="${r.id}-m">Simulate conditions</label>
@@ -403,16 +545,17 @@ ${r.est?`<p class="src">${r.est}</p>`:''}
 <fieldset class="trend"><legend>Trend</legend><div class="seg">${Object.entries(T).map(([k,v])=>`<button data-t="${k}">${v}</button>`).join('')}</div></fieldset></div>
 <div class="read"><div><label class="t" for="${r.id}-v">Visibility</label><select id="${r.id}-v"><option value="">Auto</option><option value="d">Under 1.5 ft, dirty</option><option value="g">1.5–3 ft, green</option><option value="c">Over 3 ft, clear</option></select></div><div><label class="t" for="${r.id}-w">Water temp</label><select id="${r.id}-w"><option value="">40–48°F</option><option value="cold">Under 40°F</option><option value="warm">Over 48°F</option></select></div></div>
 <section class="rods" aria-live="polite"><h4></h4><p class="cond"></p><div class="list"></div><p class="home"></p></section>
-<div style="margin-top:18px"><label for="${r.id}-n" style="display:block;font-size:18px;font-weight:800;margin-bottom:6px">My notes and hot lures</label><textarea id="${r.id}-n" maxlength="2000" placeholder="Colors, beads, jigs, who told you, date"></textarea><p class="src" id="${r.id}-ns">Saved in this browser as you type.</p></div>
-<a class="usgs" href="https://water.noaa.gov/gauges/${r.lid}" target="_blank" rel="noopener">Open ${r.lid} on water.noaa.gov</a>
-<a class="usgs two" href="https://waterdata.usgs.gov/monitoring-location/USGS-${r.g}/" target="_blank" rel="noopener">Open USGS gauge ${r.g}</a>
-<dl class="quick"><div><dt>Access</dt><dd>${r.acc}</dd></div><div><dt>Drop rate</dt><dd>${r.drop}</dd></div></dl>
+${LOGF(r)}
+${r.lid?`<a class="usgs" href="https://water.noaa.gov/gauges/${r.lid}" target="_blank" rel="noopener">${r.ref?'Nearest gauge':'Open gauge'} ${r.lid} on water.noaa.gov</a>`:''}
+<div class="duo">${r.g?`<a class="usgs two" href="https://waterdata.usgs.gov/monitoring-location/USGS-${r.g}/" target="_blank" rel="noopener">USGS ${r.g}</a>`:''}<a class="usgs two" href="https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=${TIDE[r.tide][0]}" target="_blank" rel="noopener">Tides at ${TIDE[r.tide][1]}</a><a class="usgs two" href="https://myodfw.com/recreation-report/fishing-report/northwest-zone" target="_blank" rel="noopener">ODFW report</a></div>
+<dl class="quick"><div><dt>Access</dt><dd>${r.acc}</dd></div><div><dt>Drop rate</dt><dd>${r.drop}</dd></div><div><dt>Peak timing</dt><dd>${r.peakt}</dd></div><div><dt>Best by</dt><dd>${r.style.length>1?'Bank or drift boat':r.style[0]=='bank'?'Bank':'Drift boat'}</dd></div></dl>
 <div class="run"><h4>Run timing</h4><div class="mon">${['Nov','Dec','Jan','Feb','Mar','Apr'].map(m=>`<span>${m}</span>`).join('')}</div><div class="tl">${pos!=null?`<u style="left:${pos/6*100}%" title="Today"></u>`:''}${RUN.map(([c,l,no],i)=>{const x=r.runs[i];return`<div>${x?`<span class="${c}" style="left:${x[0]/6*100}%;width:${(x[1]-x[0])/6*100}%">${l}</span>`:`<em>${no}</em>`}</div>`}).join('')}</div></div>
 <details class="intel"><summary>Steelhead intel</summary><dl>
 <dt>Water type</dt><dd>${r.water}.</dd><dt>Where to fish</dt><dd>${r.where}</dd>
-<dt>Hatchery and wild</dt><dd>${r.fish} Keep only fish with a clipped adipose fin. Release every wild steelhead, and keep it in the water.</dd>
-<dt>How fast it drops</dt><dd>After the Dec 20–21 storm crest, flow took about ${r.half} hours to fall by half. Clearing can take longer than dropping.</dd>
-<dt>Rule to know</dt><dd>${r.rule}</dd><dt>Forecast numbers</dt><dd class="fcn"></dd></dl></details></article>`);
+<dt>Hatchery and wild</dt><dd>${r.fish} ${r.keep||'Keep only fish with a clipped adipose fin. Release every wild steelhead, and keep it in the water.'}</dd>
+${r.half?`<dt>How fast it drops</dt><dd>After the Dec 20–21 storm crest, flow took about ${r.half} hours to fall by half. Clearing can take longer than dropping.</dd>`:''}
+<dt>Rule to know</dt><dd>${r.rule}</dd><dt>Forecast numbers</dt><dd class="fcn"></dd></dl></details></div></article>`);
+ $(r.id).querySelector('.row').onclick=()=>open_(r,$(r.id+'-b').hidden);
  const el=$(r.id),set=(h,t)=>{Object.assign(M[r.id],{h,t,c:''});go()},go=()=>{save();sync(r);draw(r);chart(r);sum()};
  $(r.id+'-m').onchange=e=>{const m=M[r.id],s=S[r.id];m.m=e.target.checked;if(m.m){m.h=s?s.h:+(r.z[0]+(r.z[1]-r.z[0])*.6).toFixed(2);m.t=s?s.t:'drop'}go()};
  $(r.id+'-r').oninput=e=>set(+e.target.value,M[r.id].t);
@@ -422,10 +565,9 @@ ${r.est?`<p class="src">${r.est}</p>`:''}
  for(const s of['-f','-c'])$(r.id+s).onblur=()=>draw(r);
  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>set(M[r.id].h,b.dataset.t));
  el.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{SP=+b.dataset.sp;spans();R.forEach(chart)});
- const n=$(r.id+'-n');n.value=typeof N[r.id]=='string'?N[r.id]:'';n.oninput=()=>{N[r.id]=n.value;$(r.id+'-ns').textContent=put('steelhead-notes-v1',N)?'Saved in this browser.':'This browser would not save your note. Copy it somewhere safe.'}
+ logUI(r);
 }
 const spans=()=>document.querySelectorAll('[data-sp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sp==SP));
-
 // ---- graph (Chart.js) ----
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const zones={id:'zones',beforeDatasetsDraw(ch){const r=ch.river,c=ch.ctx,a=ch.chartArea,y=ch.scales.y,x=ch.scales.x;c.save();c.globalAlpha=.24;
@@ -433,7 +575,7 @@ const zones={id:'zones',beforeDatasetsDraw(ch){const r=ch.river,c=ch.ctx,a=ch.ch
  afterDatasetsDraw(ch){const r=ch.river,c=ch.ctx,a=ch.chartArea,e=r.obs.at(-1);if(!e)return;const x=ch.scales.x.getPixelForValue(e[0]),old=Date.now()-e[0]>4*H36;c.save();c.strokeStyle=c.fillStyle='#fff';c.lineWidth=1.5;
   c.beginPath();c.moveTo(x,a.top-3);c.lineTo(x,a.bottom);c.stroke();c.font='600 13px Overpass, sans-serif';c.textAlign='center';c.fillText(old?'As of '+PT(e[0],{weekday:'short',hour:'numeric'}):'NOW',Math.min(a.right-(old?45:16),Math.max(a.left+45,x)),a.top-8);
   const m=M[r.id];if(m.m){const y=Math.max(a.top,Math.min(a.bottom,ch.scales.y.getPixelForValue(m.h)));c.setLineDash([2,4]);c.beginPath();c.moveTo(a.left,y);c.lineTo(a.right,y);c.stroke();c.textAlign='left';c.font='13px Overpass, sans-serif';c.fillText('Simulated level',a.left+5,y<a.top+20?y+15:y-5)}c.restore()}};
-function chart(r){const box=$(r.id).querySelector('.hyd'),cv=box.querySelector('canvas'),msg=box.querySelector('.msg'),e=r.obs.at(-1);
+function chart(r){if($(r.id+'-b').hidden)return;const box=$(r.id).querySelector('.hyd'),cv=box.querySelector('canvas'),msg=box.querySelector('.msg'),e=r.obs.at(-1);
  if(!window.Chart||!e){msg.hidden=false;msg.textContent=!e?(r.state=='load'?'Loading river levels':'No river levels to graph'):'The graph library did not load. Levels and calls still work.';return}msg.hidden=true;
  const f=r.fc.filter(p=>p[0]<=e[0]+(SP==3?72.5:999)*H36),all=[...r.obs,...f],xy=a=>a.map(p=>({x:p[0],y:p[1],q:cfsAt(r,p)})),t0=r.obs[0][0],t1=all.at(-1)[0];
  const lo=Math.min(r.z[0]-.6,...all.map(p=>p[1])),hi=Math.max(r.z[2]+.6,...all.map(p=>p[1]))+.3,days=[];
@@ -444,15 +586,14 @@ function chart(r){const box=$(r.id).querySelector('.hyd'),cv=box.querySelector('
  r.ch=new Chart(cv,{type:'line',data:{datasets:[o,n]},plugins:[{id:'river',beforeInit(ch){ch.river=r}},zones],options:{responsive:true,maintainAspectRatio:false,animation:false,parsing:false,normalized:true,layout:{padding:{top:20}},interaction:{mode:'nearest',axis:'x',intersect:false},
   scales:{x:{type:'linear',min:t0,max:t1,afterBuildTicks:a=>{a.ticks=days.slice()},grid:{color:'#ffffff18'},ticks:{color:'#a9b9bd',font:{size:13},maxRotation:0,autoSkip:true,autoSkipPadding:12,callback:v=>PT(v,{month:'short',day:'numeric'})}},y:{min:lo,max:hi,afterBuildTicks:a=>{const st=hi-lo>7?2:1;a.ticks=[];for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)a.ticks.push({value:v})},grid:{display:false},ticks:{color:'#a9b9bd',font:{size:13},callback:v=>v+' ft'}}},
   plugins:{legend:{display:false},tooltip:{displayColors:false,backgroundColor:'#0e1315',titleFont:{size:14},bodyFont:{size:14},filter:(i,k)=>k==0,callbacks:{title:i=>i[0]?when(i[0].raw.x):'',label:i=>[`${i.raw.y.toFixed(2)} ft, about ${i.raw.q.toLocaleString('en-US')} cfs`,i.dataset.label]}}}}})}
-
 // ---- cards ----
-function next(){$('next').innerHTML=R.map(r=>({r,w:wins(r)[0]})).sort((a,b)=>(a.w?.[0]??9e15)-(b.w?.[0]??9e15)).map(({r,w})=>{const e=r.obs.at(-1);return`<li><a href="#${r.id}">${r.n.replace(' River','').replace(' and NF Nehalem',' main river')}<span>${!e?'No data':w?(w[0]<=e[0]?'In range now':when(w[0])):r.fc.length?'Not before '+PT(r.fc.at(-1)[0],{month:'short',day:'numeric'}):'No forecast'}${r.est?', estimated range':''}</span></a></li>`}).join('')}
+function next(){$('next').innerHTML=R.filter(r=>r.lid&&!r.nofc).map(r=>({r,w:wins(r)[0]})).sort((a,b)=>(a.w?.[0]??9e15)-(b.w?.[0]??9e15)).map(({r,w})=>{const e=r.obs.at(-1);return`<li><a href="#${r.id}">${r.ref?'Nehalem main river':r.n.replace(' River','')}<span>${!e?'No data':w?(w[0]<=e[0]?'In range now':when(w[0])):r.fc.length?'Not before '+PT(r.fc.at(-1)[0],{month:'short',day:'numeric'}):'No NOAA forecast'}${r.est?', estimated range':''}</span></a></li>`}).join('')}
 function draw(r){const s=S[r.id],m=M[r.id],el=$(r.id),c=verdict(r,s),A=document.activeElement;
  const v=el.querySelector('.v');v.className='v '+c.c;v.textContent=c.v+(m.m?' (simulated)':'');el.querySelector('.why').textContent=c.w;
- el.querySelector('.fv').textContent=outlook(r);
+ el.querySelector('.fv').textContent=(r.ref?'Main Nehalem: ':'')+outlook(r)+rainLine(r);row(r);{const x=shapeUp(r),p=el.querySelector('.shape');p.hidden=!x;p.textContent=x}
  el.querySelector('.fcn').innerHTML=r.fc.length?`<table><tr><th>Time</th><th>Feet</th><th>CFS</th></tr>${r.fc.filter((p,i)=>i%2).map(p=>`<tr><td>${when(p[0])}</td><td>${p[1].toFixed(1)}</td><td>${cfsAt(r,p).toLocaleString('en-US')}</td></tr>`).join('')}</table>`:'No forecast loaded.';
  $(r.id+'-m').checked=m.m;el.querySelector('.sim').hidden=!m.m;
- const rb=el.querySelector('.rods');rb.hidden=!s;$('simbar').hidden=!R.some(x=>M[x.id].m);$('simn').textContent=R.filter(x=>M[x.id].m).length+' of 7 rivers simulated';if(!s)return;
+ const rb=el.querySelector('.rods');rb.hidden=!s;$('simbar').hidden=!R.some(x=>M[x.id].m);$('simn').textContent=R.filter(x=>M[x.id].m).length+' of 9 rivers simulated';if(!s)return;
  if(m.m){const rg=$(r.id+'-r');rg.value=s.h;rg.setAttribute('aria-valuetext',`${s.h.toFixed(2)} feet, ${c.v}`);const f=$(r.id+'-f'),q=$(r.id+'-c');if(f!==A)f.value=s.h.toFixed(2);if(q!==A)q.value=num(toCfs(r,s.h));el.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==s.t))}
  const x=rods(r,s),V=$(r.id+'-v');V.value=s.c||'';V.options[0].textContent='Auto: '+{d:'dirty',g:'green',c:'clear'}[guess(r,s)];$(r.id+'-w').value=s.w||'';
  const bx=el.querySelector('.rods');bx.querySelector('h4').textContent=c.k?'Grab this rod today':'No-go here. If you fish open smaller water:';
@@ -460,21 +601,47 @@ function draw(r){const s=S[r.id],m=M[r.id],el=$(r.id),c=verdict(r,s),A=document.
  bx.querySelector('.list').innerHTML=x.P.map(([k,tag,why,ch])=>`<div class="rod" style="--k:${ROD[k].k}"><b><i>${tag}</i> ${ROD[k].n}</b><p>${why}</p><div class="chips">${ch.map(([a,b])=>`<span><em>${a}</em> ${b}</span>`).join('')}${G[k]?`<span><em>My spec</em> ${esc(G[k])}</span>`:''}${k=='bait'&&G.eight?`<span><em>My 8-wt</em> ${esc(G.eight)}</span>`:''}</div></div>`).join('');
  bx.querySelector('.home').innerHTML=x.home.length?'<b>Leave at home:</b> '+x.home.map(([k,w])=>`${ROD[k].s} (${w})`).join('; ')+'.':'';bx.querySelector('.home').hidden=!x.home.length;
 }
+// the collapsed summary row
+function spark(r){const e=r.obs.at(-1);if(!e)return'';const f=r.fc.filter(p=>p[0]<=e[0]+72*H36),a=[...r.obs,...f],x0=a[0][0],x1=a.at(-1)[0],lo=Math.min(r.z[0],...a.map(p=>p[1]))-.1,hi=Math.max(r.z[1],...a.map(p=>p[1]))+.1,X=t=>((t-x0)/(x1-x0||1)*108+2).toFixed(1),Y=h=>(34-(h-lo)/(hi-lo)*32).toFixed(1),P=b=>b.map(p=>X(p[0])+' '+Y(p[1])).join('L');
+ return`<svg class="spark" viewBox="0 0 112 36" aria-hidden="true"><path fill="#35c485" opacity=".3" d="M0 ${Y(r.z[1])}H112V${Y(r.z[0])}H0z"/><path d="M${P(r.obs)}" fill="none" stroke="#d5eef6" stroke-width="2" stroke-linejoin="round"/>${f.length?`<path d="M${P([e,...f])}" fill="none" stroke="#d5eef6" stroke-width="2" stroke-dasharray="3 3"/>`:''}<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="3" fill="#fff"/></svg>`}
+const CH={go:'--go',mid:'--high',lowv:'--low',no:'--blown'};
+function row(r){const s=S[r.id],c=verdict(r,s),b=$(r.id).querySelector('.row'),m=M[r.id].m,e=r.obs.at(-1),tags=[];b.style.setProperty('--c',CH[c.c]?`var(${CH[c.c]})`:'#8fa3ab');
+ const st=c.k<0?(s?'OLD DATA':r.state=='load'?'LOADING':'NO DATA'):r.ref?(c.k<.5?'LIKELY NO':c.k>1.2?'LIKELY OK':c.c=='lowv'?'LIKELY LOW':'CHECK FIRST'):c.k==2?'GO':c.k>0?'CONDITIONAL':'NO-GO';
+ if(s){if(!m&&e){const p=r.obs.filter(x=>x[0]<=e[0]-12*H36).at(-1)||r.obs[0],d=e[1]-p[1];tags.push(Math.abs(d)<.05?'Steady over 12 hr':`${d<0?'▼':'▲'} ${Math.abs(d).toFixed(1)} ft in 12 hr`)}else if(m)tags.push('Simulated');tags.push(CN[vis(r,s)]+(s.c?'':' (est.)'))}
+ const w=wet(r);tags.push(w==null?'Rain n/a':`<span class="${w>=1?'wet':w>=.5?'damp':''}">${w>0&&w<.05?'&lt;0.1"':inches(r)} rain / 48h</span>`);
+ b.innerHTML=`<span class="nm">${r.n}</span><span class="st">${st}</span><span class="lv">${s?`${s.h.toFixed(1)} ft, ${(m?num(toCfs(r,s.h)):cfsAt(r,e)).toLocaleString('en-US')} cfs${r.ref?' (main river)':''}`:'No reading'}<small>${far(r)}</small></span>${spark(r)}<span class="tags">${tags.map(t=>t[0]=='<'?t:`<span>${t}</span>`).join('')}</span>`}
+function open_(r,on){const b=$(r.id+'-b');b.hidden=!on;$(r.id).querySelector('.row').setAttribute('aria-expanded',on);if(on){r.fill();chart(r)}else if(r.ch){r.ch.destroy();r.ch=null}}
+// links to a river open its card, clearing filters if they hide it
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),r=a&&R.find(r=>'#'+r.id==a.getAttribute('href'));if(r){e.preventDefault();show(r)}});
+function show(r){if($(r.id).hidden){F={tier:'all',sty:'all',rod:'all'};$('q').value='';save();filt()}open_(r,true);$(r.id).scrollIntoView({block:'start'})}
+
 let RM=null;const pool=()=>shown(1);
 function hits(){const k=F.rod,L=pool();return k=='all'?[]:L.filter(r=>match(r,k)).sort((a,b)=>score(b,k)-score(a,k))}
-function line(){const e=$('hit'),k=F.rod;e.hidden=k=='all';if(k=='all')return;const H=hits(),a=H.map(r=>`<a href="#${r.id}">${r.n}</a>`).join(', ');const moved=RM&&String(H.map(r=>r.id).sort())!=String([...RM].sort());
- e.innerHTML=(H.length?`<b>${ROD[k].n}</b> suits ${H.length} ${H.length==1?'river':'rivers'} now, best first: ${a}.`:`No river suits the <b>${ROD[k].n}</b> at these levels. ${k=='spey'?'It needs green or clear water.':k=='euro'?'It needs low, clear water.':'Every river in this view is a no-go.'} ${RM?.length?'':'All rivers are shown, closest to shape first.'}`)+(k=='euro'&&!troutOpen?' <b>Stream trout season here is closed until May 22,</b> so don\'t fish the 4-wt for trout now.':'')+(moved?' Tap the pill again to refresh the cards.':'')}
-function shown(raw){const q=$('q').value.trim().toLowerCase();return R.filter(r=>(raw||!RM?.length||RM.includes(r.id))&&(F.reg=='all'||r.reg==F.reg)&&(F.sty=='all'||r.style.includes(F.sty))&&q.split(/\s+/).every(k=>[r.n,r.at,r.g,r.where,r.fish,r.soft,r.acc].join(' ').toLowerCase().includes(k)))}
-function sum(){line();const L=shown();$('count').textContent=L.length==7?'All shown':L.length+' shown';
- if(!L.length){$('best').textContent='No match';$('bestw').textContent='Change the filters.';return}
- const off=r=>{if(!S[r.id])return 99;const h=S[r.id].h,[a,b,c]=r.z;return h>b?(h-b)/(c-b):h<a?(a-h)/(b-a):0};
- const o=L.map(r=>({r,c:verdict(r,S[r.id])})).sort((x,y)=>y.c.k-x.c.k||off(x.r)-off(y.r)||parseFloat(x.r.drive)-parseFloat(y.r.drive)),t=o[0],n=t.r.n,sm=M[t.r.id].m?' (simulated)':'',g=o.filter(x=>x.c.k==2).length;
- if(t.c.k<0){$('best').textContent='No live data';$('bestw').textContent='Tap Refresh Live Data, or check the gauges directly.';return}
- $('best').textContent=t.c.k==2?n+sm:t.c.k>0?`${n}, with care${sm}`:'Stay home';
- $('bestw').textContent=t.c.k==2?`In prime shape, ${t.r.drive} from Eugene.${g>1?` ${g} rivers are GO.`:''}`:t.c.k>0?`No river is a GO at these levels. This is the closest to shape.`:`Every river shown is a NO-GO. ${n} is closest to shape.`}
-function filt(){RM=F.rod=='all'?null:hits().map(r=>r.id);const L=shown(),k=F.rod;[...R].sort((a,b)=>k=='all'?0:score(b,k)-score(a,k)).forEach(r=>document.querySelector(`#${r.reg} .grid`).append($(r.id)));for(const r of R)$(r.id).hidden=!L.includes(r);for(const k of['mid','north'])$(k).hidden=!L.some(r=>r.reg==k);$('none').hidden=!!L.length;
- for(const i of['reg','sty','rod'])$(i).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==F[i]));sum()}
-for(const i of['reg','sty','rod'])$(i).onclick=e=>{const b=e.target.closest('button');if(b){F[i]=b.dataset.k;save();filt()}};
+function line(){const e=$('hit'),k=F.rod;e.hidden=k=='all';if(k=='all')return;const H=hits(),a=H.map(r=>`<a href="#${r.id}">${r.n}</a>`).join(', ');
+ e.innerHTML=(H.length?`<b>${ROD[k].n}</b> suits ${H.length} ${H.length==1?'river':'rivers'} now, best first: ${a}.`:`No river suits the <b>${ROD[k].n}</b> at these levels. ${k=='spey'?'It needs green or clear water.':k=='euro'?'It needs low, clear water.':'Every river in this view is a no-go.'} All rivers in this view are shown.`)+(k=='euro'&&!troutOpen?' <b>Stream trout season here is closed until May 22,</b> so don\'t fish the 4-wt for trout now.':'')}
+const rank=r=>S[r.id]?verdict(r,S[r.id]).k*10-Math.min(3,offs(r))*3-wetPen(r):-99;
+const good=r=>verdict(r,S[r.id]).k>=1&&!(wet(r)>=1);
+function shown(raw){const q=$('q').value.trim().toLowerCase();let L=R.filter(r=>(raw||!RM?.length||RM.includes(r.id))&&(F.sty=='all'||r.style.includes(F.sty))&&q.split(/\s+/).every(k=>[r.n,r.town,r.at,r.g,r.where,r.fish,r.soft,r.acc].join(' ').toLowerCase().includes(k)));
+ if('012'.includes(F.tier))return L.filter(r=>r.tier==F.tier);
+ if(F.tier=='best'){L.sort((a,b)=>rank(b)-rank(a));const g=L.filter(good);return g.length?g:L.slice(0,3)}return L}
+function sum(){line();worth();const o=R.map(r=>({r,c:verdict(r,S[r.id])})).sort((x,y)=>rank(y.r)-rank(x.r)||x.r.min-y.r.min),t=o[0],n=t.r.n,sm=M[t.r.id].m?' (simulated)':'',g=o.filter(x=>x.c.k==2).length;
+ if(t.c.k<0){$('best').textContent=busy||!last?'Loading':'No live data';$('bestw').textContent=busy||!last?'Checking the gauges.':'Tap Refresh, or check the gauges directly.';return}
+ const wt=wet(t.r)!=null?` ${inches(t.r)} of rain due in 48 hours.`:'';
+ $('best').innerHTML=t.c.k>0?`<a href="#${t.r.id}" style="color:inherit;text-decoration:none">${n}${t.c.k==2?'':', with care'}${sm}</a>`:'Stay home';
+ $('bestw').textContent=t.c.k==2?`In prime shape, ${dur(t.r.min)} from ${from()}.${wt}${g>1?` ${g} rivers are GO.`:''}`:t.c.k>0?`No river is a GO yet. This is the closest to shape, ${dur(t.r.min)} from ${from()}.${wt}`:`Every river is a NO-GO. ${n} is closest to shape.`}
+function worth(){const d=drive(),e=$('worth'),[h,p,v]=e.children;e.className='panel worth '+(d?d.go?'go':'stay':'');h.lastElementChild.textContent=d?d.go?'Worth the Drive':'Stay Close':'Worth the drive?';
+ p.textContent=d?d.why:busy||!last?'Comparing close and far rivers.':'There aren\'t enough live readings to compare rivers.';
+ v.innerHTML=d?[['Best closer',d.n],['Best farther',d.f]].map(([l,{r,s}])=>`<a href="#${r.id}"><span>${l}</span><b>${r.short}</b>${s.h.toFixed(1)} ft, ${tw(r,s)}<span>${wet(r)==null?'Rain n/a':inches(r)+' rain / 48h'}</span><span>${far(r)}</span></a>`).join(''):''}
+function filt(){RM=F.rod=='all'?null:hits().map(r=>r.id);const L=shown(),k=F.rod,best=F.tier=='best';
+ const O=[...R].sort((a,b)=>best?rank(b)-rank(a):k=='all'?a.min-b.min:score(b,k)-score(a,k));
+ for(const[i,g]of[['t0',O.filter(r=>r.tier==0)],['t1',O.filter(r=>r.tier==1)],['t2',O.filter(r=>r.tier==2)],['tb',O]]){if(best!=(i=='tb'))continue;const box=$(i).querySelector('.grid');
+  g.forEach((r,n)=>{if(box.children[n]!==$(r.id))box.insertBefore($(r.id),box.children[n]||null)})} // only move cards that changed place
+ for(const r of R)$(r.id).hidden=!L.includes(r);
+ for(const i of[0,1,2]){const g=L.filter(r=>r.tier==i);$('t'+i).hidden=best||!g.length;$('t'+i).querySelector('h2 span').textContent=g.length?`${dur(Math.min(...g.map(r=>r.min)))}${g.length>1?' to '+dur(Math.max(...g.map(r=>r.min))):''} from ${from()}`:''}
+ $('tb').hidden=!best||!L.length;if(best)$('tb').querySelector('p').textContent=L.some(good)?'GO and conditional rivers with under an inch of rain due, best first.':'Nothing is fishable with a dry outlook right now. These are the closest to shape.';
+ $('none').hidden=!!L.length;const nf=(F.rod!='all')+(F.sty!='all')+!!$('q').value.trim();$('more').firstElementChild.textContent='Filter by rod, bank or boat'+(nf?` (${nf} on)`:'');
+ for(const i of['tier','sty','rod'])$(i).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==F[i]));sum()}
+for(const i of['tier','sty','rod'])$(i).onclick=e=>{const b=e.target.closest('button');if(b){F[i]=b.dataset.k;save();filt()}};
 $('q').oninput=filt;
 $('gear').querySelector('.in').insertAdjacentHTML('beforeend',GEAR.map(([k,l,h])=>`<div><label class="t" for="gear-${k}">${l}</label><input type="text" id="gear-${k}" maxlength="120"><p class="src">${h}</p></div>`).join(''));
 for(const[k]of GEAR){const e=$('gear-'+k);e.value=G[k]||'';e.oninput=()=>{G[k]=e.value.trim();try{localStorage.setItem('steelhead-gear-v1',JSON.stringify(G))}catch{};R.forEach(draw)}}
@@ -482,13 +649,49 @@ $('reset').onclick=()=>{for(const r of R)M[r.id].m=false;save();for(const r of R
 $('links').innerHTML=[['ODFW Recreation Report','https://myodfw.com/recreation-report'],['ODFW Northwest Zone','https://myodfw.com/recreation-report/fishing-report/northwest-zone'],["The Guide's Forecast",'https://www.theguidesforecast.com/fishing-reports/'],['Alsea Hatchery trap counts','https://myodfw.com/alsea-hatchery-fish-trap-counts'],['Oregon road conditions','https://tripcheck.com']].map(([n,u],i)=>`<a class="btn inline-flex items-center" style="min-height:44px;padding:6px 14px;text-decoration:none;font-weight:600;${i?'':'background:var(--mist);color:#10201f'}" href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
 const P={10:['Season is just starting','A few early hatchery fish by Thanksgiving'],11:['Early hatchery fish','Best odds: Alsea and North Fork Nehalem'],0:['Hatchery runs building','Early and wild-bred fish overlap'],1:['Peak wild month','Big wild fish plus the main hatchery run'],2:['Peak wild month','Wilson and Nestucca hatchery fish peak too'],3:['Season winding down','Several reaches closed after March 31']}[now.getMonth()]||['Off season','Winter fish return in late November'];
 $('mon').textContent=now.toLocaleString('en-US',{month:'long'})+' outlook';$('peak').textContent=P[0];$('peakw').textContent=P[1];
-// conifer silhouettes along the two near banks
-const tree=(x,y,h)=>{let d='';for(let i=0;i<4;i++){const t=y-h+h*.2*i,w=h*(.09+.045*i);d+=`M${x} ${t}l${w} ${h*.36}h${-2*w}z`}return d+`M${x-2} ${y-h*.1}h4v40h-4z`};
-const wood=(id,y,h,gap,skip)=>{let d='';for(let x=-10,i=0;x<1210;x+=gap,i++){const k=Math.abs(x-580)/620;if(k<skip)continue;d+=tree(x+(i*37%11),y+18*(1-k),h*(.55+.45*k)*(.75+(i*53%10)/22))}$(id).setAttribute('d',d+`M0 ${y-h*.12}H${580-620*skip}L${480-300*skip} 340H0zM${580+620*skip} ${y-h*.12}H1200V340H${700+300*skip}z`)};
-wood('trees2',262,95,26,.1);wood('trees1',318,170,38,.42);
+$('copy').onclick=async()=>{const t=[...LOG].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>[day(t.date),R.find(r=>r.id==t.river)?.n||t.river,t.level,t.rig,t.hook!==''?t.hook+' hookups':'',t.notes].filter(Boolean).join(' | ')).join('\n');try{await navigator.clipboard.writeText(t);toast('Log copied','Paste it into Notes to keep a backup.')}catch{toast('Could not copy','This browser blocked the clipboard.')}};
+
+// ---- alerts ----
+const AK='steelhead-alerts-v1';let A=get(AK,{});A={on:A.on===true,all:A.all!==false,ids:Array.isArray(A.ids)?A.ids:[],last:A.last||{},sent:A.sent||{}};
+const keepA=()=>put(AK,A),dlg=$('dlg');let SW=null;
+// iPhone only shows system notifications through a service worker, which has to be its own file (sw.js)
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(g=>{SW=g;alUI()}).catch(()=>{});
+const perm=()=>'Notification'in window?Notification.permission:'none';
+let TQ=[],TB=0;
+function toast(t,body,id){TQ.push([t,body,id]);if(!TB)pop()}
+function pop(){const x=TQ.shift();TB=!!x;if(!x)return;const[t,body,id]=x,b=document.createElement('button');b.className='toast';b.setAttribute('role','status');b.innerHTML=`<img src="apple-touch-icon.png" alt=""><span><b>${esc(t)}</b>${esc(body)}</span>`;b.querySelector('img').onerror=e=>e.target.remove();
+ let done=0;const end=()=>{if(!done){done=1;b.remove();pop()}};b.onclick=()=>{end();const r=R.find(r=>r.id==id);if(r){dlg.close();show(r)}};(dlg.open?dlg:document.body).append(b);setTimeout(end,id||body.length>70?8000:3500)}
+dlg.addEventListener('close',()=>{dlg.querySelectorAll('.toast').forEach(t=>document.body.append(t))});
+async function notify(t,body,id){toast(t,body,id);if(perm()!='granted')return false;const o={body,icon:'apple-touch-icon.png',tag:'steelhead-'+(id||'summary')};
+ try{if(SW)await SW.showNotification(t,o);else new Notification(t,o);return true}catch{return false}}
+const facts=r=>`${r.obs.at(-1)[1].toFixed(1)} ft${wet(r)==null?'':` • ${inches(r)} rain/48h`}`;
+function state(r){const s=real(r);if(!s)return null;const c=call(r,s);if(c.k==2)return'prime';const h=eta(r);
+ return r.ref?(c.k>1.2?'drop':''):h!=null&&h<=48?'drop':''}
+const TX={prime:r=>[`${r.n} is prime`,`In range and ${tw(r,real(r))} (${facts(r)}). ${wet(r)>=1?'Go soon, rain is on the way.':'Go now.'}`],
+ drop:r=>r.ref?[`${r.n} may be coming into shape`,`The main Nehalem is dropping (${facts(r)}). Call the hatchery line to confirm.`]:[`${r.n} is dropping into shape`,`(${facts(r)}) ${wet(r)>=.75?'Rain could delay the prime window.':'Prime window ahead.'}`],
+ worth:r=>[`${r.n} is worth the drive`,`(${facts(r)}) Better than anything closer, about ${dur(r.min)} away.`]};
+// runs after every refresh; tells you only about changes, and never repeats the same one within 12 hours
+function alerts(){if(!A.on)return;const E=[],d=drive();for(const r of R){if(!A.all&&!A.ids.includes(r.id))continue;let k=state(r);if(k==null||r.state=='bad')continue;
+  if(d?.go&&d.f.r==r&&wet(r)<.5)k='worth';
+  if(k&&k!=A.last[r.id]&&!(Date.now()-A.sent[r.id+k]<12*H36)){E.push([r,k]);A.sent[r.id+k]=Date.now()}A.last[r.id]=k}
+ keepA();if(!E.length)return;if(E.length==1){const[r,k]=E[0];notify(...TX[k](r),r.id)}
+ else notify(`${E.length} river alerts`,E.slice(0,5).map(([r,k])=>`${r.short}: ${{prime:'prime now',drop:r.ref?'may be coming in':'dropping into shape',worth:'worth the drive'}[k]} (${facts(r)})`).join('\n')+(E.length>5?`\nand ${E.length-5} more`:''))}
+$('al-r').innerHTML=R.map(r=>`<label class="sw">${r.n}<input type="checkbox" role="switch" class="tog" data-r="${r.id}"></label>`).join('');
+function alUI(){$('bell').classList.toggle('on',A.on);$('bell').setAttribute('aria-label','Alerts, '+(A.on?'on':'off'));$('al-on').checked=A.on;$('al-body').hidden=!A.on;$('al-all').checked=A.all;$('al-r').hidden=A.all;
+ $('al-r').querySelectorAll('input').forEach(i=>i.checked=A.ids.includes(i.dataset.r));const p=perm();$('al-ask').hidden=p!='default';
+ $('al-st').textContent=p=='none'?'Alerts show as banners inside the app. For iPhone notifications, open it from your Home Screen.':p=='denied'?'Notifications are blocked in Settings, so alerts show as banners inside the app.':p=='default'?'Alerts show as banners inside the app. Allow notifications to get system ones too.':SW?'Notifications are allowed. Alerts also show as banners inside the app.':'Notifications are allowed, but iPhone also needs sw.js uploaded beside index.html. Until then, alerts show inside the app.'}
+const ask=async()=>{if(perm()=='default')try{await Notification.requestPermission()}catch{}alUI()};
+$('bell').onclick=()=>{alUI();dlg.showModal()};$('dlgx').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target==dlg){const b=dlg.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)dlg.close()}};
+$('al-on').onchange=async e=>{A.on=e.target.checked;if(A.on){A.last={};A.sent={}}keepA();alUI();if(A.on){await ask();if(last&&!busy)alerts()}};
+// a changed watch list is checked at the next refresh
+$('al-all').onchange=e=>{A.all=e.target.checked;keepA();alUI()};
+$('al-r').onchange=e=>{const i=e.target.dataset.r;A.ids=A.ids.filter(x=>x!=i);if(e.target.checked){A.ids.push(i);delete A.last[i]}keepA()};
+$('al-ask').onclick=ask;
+$('al-test').onclick=async()=>{await ask();notify('Test: Wilson River is dropping into shape','(4.2 ft • 0.1" rain/48h) Prime window ahead.')};
+alUI();
 // show the last saved data first, then fetch
 for(const r of R){const d=get('steelhead-data-'+r.id,null);if(d&&Array.isArray(d.obs)&&d.obs.length&&Array.isArray(d.fc))Object.assign(r,{obs:d.obs,fc:d.fc,src:d.src,got:d.got});sync(r);draw(r);showStatus(r)}
-spans();next();filt();refresh();
+trips();stamp();locUI();spans();next();filt();refresh();
 addEventListener('load',()=>R.forEach(chart));
 // ---- bottom tabs ----
 document.addEventListener('touchstart',()=>{},{passive:true}); // iOS needs this for press effects
