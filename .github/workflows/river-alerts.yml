@@ -1,0 +1,181 @@
+name: River alerts
+
+# Sends one ntfy.sh push when a river is GO or dropping into shape.
+# Needs a repository secret named NTFY_TOPIC (Settings > Secrets and variables > Actions).
+
+on:
+  schedule:
+    - cron: '30 14 * * *' # 6:30 AM Pacific standard time (7:30 AM in daylight time)
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: river-alerts
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check rivers and rain
+        id: check
+        env:
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+        shell: python
+        run: |
+          import json, math, os, time, urllib.request
+          from datetime import datetime, timezone
+
+          # Same prime ranges as the dashboard, in feet: prime from, high from, blown out from.
+          RIVERS = [
+              # name, USGS gauge, NOAA gauge, lat, lng, (prime, high, blown)
+              ("Wilson", "14301500", "TLMO3", 45.4759, -123.7251, (4.5, 6, 7.5)),
+              ("Trask", "14302480", "TRAO3", 45.4462, -123.7104, (7, 8.7, 9.7)),
+              ("Nestucca", "14303600", "BEAO3", 45.2665, -123.8471, (5.5, 7.5, 8)),
+              ("Siletz", "14305500", "SILO3", 44.7151, -123.8873, (4, 6.5, 8.5)),
+              ("Alsea", "14306500", "TIDO3", 44.3860, -123.8318, (4, 6.5, 8.5)),
+              # 14301000 is the Foss gauge. 14301340 is a tidal gauge down at Nehalem.
+              ("Nehalem", "14301000", "FSSO3", 45.7040, -123.7554, (3.5, 6, 7.3)),
+          ]
+          HOUR = 3600
+          NOW = time.time()
+
+          def get(url):
+              for wait in (5, 20, 0):
+                  try:
+                      req = urllib.request.Request(url, headers={"User-Agent": "river-alerts"})
+                      with urllib.request.urlopen(req, timeout=30) as r:
+                          return json.load(r)
+                  except Exception as e:
+                      print(f"{url.split('?')[0]}: {e}")
+                      time.sleep(wait)
+              return None
+
+          def stamp(text):
+              return datetime.fromisoformat(text.replace("Z", "+00:00")).astimezone(timezone.utc).timestamp()
+
+          def clean(pairs):
+              return sorted((t, float(v)) for t, v in pairs if v is not None and float(v) > -50)
+
+          def usgs():
+              ids = ",".join("USGS-" + r[1] for r in RIVERS)
+              data = get("https://api.waterdata.usgs.gov/ogcapi/v1/collections/continuous/items?f=json"
+                         f"&monitoring_location_id={ids}&parameter_code=00065&time=P2D&limit=5000") or {}
+              out = {}
+              for f in data.get("features", []):
+                  p = f["properties"]
+                  out.setdefault(p["monitoring_location_id"][5:], []).append((stamp(p["time"]), p["value"]))
+              return {k: clean(v) for k, v in out.items()}
+
+          def noaa(lid):
+              data = get(f"https://api.water.noaa.gov/nwps/v1/gauges/{lid}/stageflow") or {}
+              def part(key):
+                  d = data.get(key) or {}
+                  return clean((stamp(x["validTime"]), x["primary"]) for x in d.get("data") or [])
+              return part("observed"), part("forecast")
+
+          def rain():
+              data = get("https://api.open-meteo.com/v1/forecast"
+                         f"?latitude={','.join(str(r[3]) for r in RIVERS)}&longitude={','.join(str(r[4]) for r in RIVERS)}"
+                         "&hourly=precipitation&precipitation_unit=inch&forecast_hours=48&timezone=GMT")
+              if not isinstance(data, list) or len(data) != len(RIVERS):
+                  return [None] * len(RIVERS)
+              out = []
+              for d in data:
+                  hours = [x for x in d.get("hourly", {}).get("precipitation", []) if x is not None]
+                  out.append(sum(hours) if len(hours) >= 40 else None)
+              return out
+
+          def before(obs, hours):
+              """The reading from about this many hours before the newest one."""
+              return next((p for p in reversed(obs) if p[0] <= obs[-1][0] - hours * HOUR), obs[0])
+
+          def trend(obs, fc, prime):
+              """The dashboard's rule: only 'drop' (falling, or steady for a day) can be a GO."""
+              t, h = obs[-1]
+              change = h - before(obs, 8)[1]
+              day = [v for s, v in obs if s >= t - 24 * HOUR]
+              coming = max([h] + [v for s, v in fc if t < s <= t + 12 * HOUR]) - h
+              if change > 0.2:
+                  return "crest" if fc and coming <= 0.1 else "rise"
+              if h < prime:
+                  return "low"
+              if change <= -0.1:
+                  return "drop"
+              return "crest" if h - min(day) >= 0.3 or coming > 0.15 else "drop"
+
+          def hours_to_prime(obs, prime, high):
+              """Hours until a high, falling river reaches its prime range, from the last 12 hours of drop."""
+              t, h = obs[-1]
+              t0, h0 = before(obs, 12)
+              rate = (h0 - h) / ((t - t0) / HOUR) if t > t0 else 0
+              return math.log((h - prime) / (high - prime)) * (h - prime) / rate if rate > 0.004 else None
+
+          gauges, inches = usgs(), rain()
+          go, dropping, rest, missing = [], [], [], []
+          for (name, site, lid, _, _, (prime, high, blown)), wet in zip(RIVERS, inches):
+              noaa_obs, fc = noaa(lid)
+              obs = gauges.get(site) or []
+              if not obs or NOW - obs[-1][0] > 6 * HOUR:
+                  obs = [p for p in noaa_obs if p[0] > NOW - 48 * HOUR]  # same gauge, by way of NOAA
+              if not obs or NOW - obs[-1][0] > 6 * HOUR:
+                  missing.append(name)
+                  continue
+              h = obs[-1][1]
+              moved = h - before(obs, 12)[1]
+              move = "steady" if abs(moved) < 0.05 else f"{'up' if moved > 0 else 'down'} {abs(moved):.1f} ft/12h"
+              facts = f"{h:.1f} ft, {move}, " + ("rain n/a" if wet is None else f'{wet:.1f}" rain/48h')
+              way = trend(obs, fc, prime)
+              eta = hours_to_prime(obs, prime, high) if way == "drop" and h > high else None
+              print(f"{name}: {facts}, trend {way}, hours to prime {eta}")
+              if prime <= h <= high and way == "drop":
+                  go.append((name, f"{name} GO: {facts}" + (". Go soon, rain coming" if (wet or 0) >= 1 else "")))
+              elif eta is not None and eta <= 48:
+                  when = "within 12 hours" if eta < 12 else "tomorrow" if eta < 36 else "in about 2 days"
+                  dropping.append((name, f"{name} dropping: {facts}. Prime {when}" + (", rain may delay it" if (wet or 0) >= 0.75 else "")))
+              else:
+                  state = "blown out" if h > blown else "high" if h > high else "low" if h < prime else "not settled"
+                  rest.append(f"{name} {h:.1f} ft, {state}")
+
+          if len(missing) == len(RIVERS):
+              raise SystemExit("No gauge readings loaded from USGS or NOAA.")
+
+          manual = os.environ["MANUAL"] == "true"
+          if go or dropping:
+              parts = [", ".join(n for n, _ in group) + " " + word for group, word in ((go, "GO"), (dropping, "dropping")) if group]
+              title, lines = "Steelhead: " + "; ".join(parts), [line for _, line in go + dropping]
+              priority, tags = ("high", "fish,white_check_mark") if go else ("default", "fish,chart_with_downwards_trend")
+          else:
+              title, lines = "Steelhead: nothing ready", ["All rivers high/marginal today."] + rest
+              priority, tags = "low", "fish,ocean"
+          if missing:
+              lines.append("No reading: " + ", ".join(missing))
+
+          with open("message.txt", "w", encoding="utf-8") as f:
+              f.write("\n".join(lines))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"send={'true' if go or dropping or manual else 'false'}\n")
+              f.write(f"title={title}\npriority={priority}\ntags={tags}\n")
+          print("\n" + title + "\n" + "\n".join(lines))
+
+      - name: Send push notification
+        if: steps.check.outputs.send == 'true'
+        env:
+          HAS_TOPIC: ${{ secrets.NTFY_TOPIC != '' }}
+          NTFY_URL: https://ntfy.sh/${{ secrets.NTFY_TOPIC }}
+          TITLE: ${{ steps.check.outputs.title }}
+          PRIORITY: ${{ steps.check.outputs.priority }}
+          TAGS: ${{ steps.check.outputs.tags }}
+        run: |
+          if [ "$HAS_TOPIC" != "true" ]; then
+            echo "::error::Add a repository secret named NTFY_TOPIC first."
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 30 --output /dev/null \
+            -X POST "$NTFY_URL" \
+            -H "Title: $TITLE" \
+            -H "Priority: $PRIORITY" \
+            -H "Tags: $TAGS" \
+            -H "Click: https://owenwking.github.io/steelhead-dashboard/" \
+            --data-binary @message.txt
